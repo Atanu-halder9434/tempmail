@@ -6,3 +6,6 @@
 .phpunit.cache
 npm-debug.log
 yarn-error.log
+.monkeycode-tmp-files
+documentation.txt
+license.txt

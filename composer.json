@@ -1,21 +1,17 @@
 {
-    "name": "trashmails/vercel-root",
-    "description": "Root composer file so Vercel can install Laravel deps from Upload_Code.",
+    "name": "atanu/tempmail",
+    "description": "Vercel root installer for the Laravel app in Upload_Code",
     "require": {
         "php": "^8.2"
     },
     "scripts": {
-        "post-install-cmd": [
-            "composer install --working-dir=Upload_Code --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs"
-        ],
         "vercel": [
-            "composer install --working-dir=Upload_Code --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs"
+            "composer install --working-dir=Upload_Code --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs --no-scripts"
         ]
     },
     "config": {
         "platform-check": false,
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
             "php-http/discovery": true
         }
     }
