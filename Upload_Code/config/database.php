@@ -55,7 +55,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => [],
-        },
+        ],
 
         'mariadb' => [
             'driver' => 'mariadb',
@@ -73,7 +73,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => [],
-        },
+        ],
 
         'pgsql' => [
             'driver' => 'pgsql',
