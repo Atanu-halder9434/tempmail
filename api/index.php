@@ -3,6 +3,37 @@
 error_reporting(E_ALL & ~E_DEPRECATED);
 ini_set('display_errors', '1');
 
+$publicRoot = realpath(__DIR__ . '/../Upload_Code/public');
+$requestPath = urldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+if ($publicRoot && $requestPath !== '/' && $requestPath !== '') {
+    $candidate = realpath($publicRoot . '/' . ltrim($requestPath, '/'));
+    if ($candidate && is_file($candidate) && str_starts_with($candidate, $publicRoot)) {
+        $extension = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
+        $mimes = [
+            'css' => 'text/css; charset=utf-8',
+            'js' => 'application/javascript; charset=utf-8',
+            'json' => 'application/json',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'ico' => 'image/x-icon',
+            'woff' => 'font/woff',
+            'woff2' => 'font/woff2',
+            'ttf' => 'font/ttf',
+            'eot' => 'application/vnd.ms-fontobject',
+            'map' => 'application/json',
+            'webp' => 'image/webp',
+            'mp3' => 'audio/mpeg',
+        ];
+        header('Content-Type: ' . ($mimes[$extension] ?? 'application/octet-stream'));
+        header('Cache-Control: public, max-age=86400');
+        readfile($candidate);
+        exit;
+    }
+}
+
 $storagePath = '/tmp/storage';
 $directories = [
     $storagePath . '/app/public',
@@ -49,6 +80,7 @@ $defaults = [
     'LOG_CHANNEL' => 'stderr',
     'LOG_STACK' => 'stderr',
     'HTTPS_FORCE' => 'true',
+    'ASSET_URL' => '',
 ];
 
 foreach ($defaults as $key => $value) {
