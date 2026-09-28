@@ -1,15 +1,9 @@
 {
     "private": true,
-    "type": "module",
-    "engines": {
-        "node": "22.x"
-    },
     "scripts": {
         "dev": "vite",
-        "build": "echo 'Skipping Vite build: compiled assets already live in public/assets'",
-        "purgecss": "purgecss --css public/assets/css/test.css   --content \"public/assets/js/**/*.js\" --content \"resources/views/components/*.blade.php\" --content \"resources/views/admin/**/*.blade.php\"  --output public/assets/"
-
-
+        "build": "echo skip-build",
+        "vercel-build": "echo skip-build"
     },
     "devDependencies": {
         "@popperjs/core": "^2.11.6",

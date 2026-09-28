@@ -1,7 +1,6 @@
 .git
 .github
 **/node_modules
-**/vendor
 **/tests
 .phpunit.cache
 npm-debug.log
@@ -9,3 +8,7 @@ yarn-error.log
 .monkeycode-tmp-files
 documentation.txt
 license.txt
+dist
+Upload_Code/dist
+scripts
+.nvmrc
