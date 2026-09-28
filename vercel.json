@@ -1,0 +1,39 @@
+{
+    "version": 2,
+    "framework": null,
+    "installCommand": "echo Skipping npm install",
+    "buildCommand": "mkdir -p Upload_Code/bootstrap/cache Upload_Code/storage/framework/cache/data Upload_Code/storage/framework/sessions Upload_Code/storage/framework/views Upload_Code/storage/logs",
+    "functions": {
+        "Upload_Code/api/index.php": {
+            "runtime": "vercel-php@0.7.4",
+            "memory": 1024,
+            "maxDuration": 30
+        }
+    },
+    "routes": [
+        { "src": "/favicon.ico", "dest": "/Upload_Code/public/favicon.ico" },
+        { "src": "/robots.txt", "dest": "/Upload_Code/public/robots.txt" },
+        { "src": "/assets/(.*)", "dest": "/Upload_Code/public/assets/$1" },
+        { "src": "/storage/(.*)", "dest": "/Upload_Code/public/storage/$1" },
+        { "src": "/build/(.*)", "dest": "/Upload_Code/public/build/$1" },
+        { "src": "/(.*)", "dest": "/Upload_Code/api/index.php" }
+    ],
+    "env": {
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "APP_KEY": "base64:EcVsHj05di9xJfH9zcExUggbTbKZhx8tKcpgqZqT2oU=",
+        "APP_CONFIG_CACHE": "/tmp/config.php",
+        "APP_EVENTS_CACHE": "/tmp/events.php",
+        "APP_PACKAGES_CACHE": "/tmp/packages.php",
+        "APP_ROUTES_CACHE": "/tmp/routes.php",
+        "APP_SERVICES_CACHE": "/tmp/services.php",
+        "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
+        "CACHE_STORE": "array",
+        "CACHE_DRIVER": "array",
+        "SESSION_DRIVER": "cookie",
+        "QUEUE_CONNECTION": "sync",
+        "LOG_CHANNEL": "stderr",
+        "LOG_STACK": "stderr",
+        "HTTPS_FORCE": "true"
+    }
+}

@@ -41,8 +41,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        if (env('HTTPS_FORCE')) {
-            //dd("HTTPS_FORCE");
+        if (env('HTTPS_FORCE') || getenv('VERCEL') === '1') {
             $this->app['request']->server->set('HTTPS', true);
         }
 

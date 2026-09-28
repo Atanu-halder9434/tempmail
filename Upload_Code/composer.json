@@ -60,7 +60,7 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi --no-interaction"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -72,6 +72,10 @@
             "@php artisan key:generate --ansi",
             "@php -r \"file_exists('database\/database.sqlite') || touch('database\/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
+        ],
+        "vercel": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan package:discover --ansi --no-interaction"
         ]
     },
     "extra": {
@@ -83,9 +87,10 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "platform-check": false,
         "allow-plugins": {
-            "pestphp\/pest-plugin": true,
-            "php-http\/discovery": true
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
         }
     },
     "minimum-stability": "stable",

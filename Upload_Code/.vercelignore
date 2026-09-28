@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+vendor
+tests
+.phpunit.cache
+npm-debug.log
+yarn-error.log
+Homestead.json
+Homestead.yaml
+auth.json
+.env.backup
+.env.production
+
