@@ -1,5 +1,8 @@
 <?php
 
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
 $storagePath = '/tmp/storage';
 $directories = [
     $storagePath . '/app/public',
@@ -32,7 +35,7 @@ if (!getenv('APP_KEY')) {
 
 $defaults = [
     'APP_ENV' => 'production',
-    'APP_DEBUG' => 'false',
+    'APP_DEBUG' => 'true',
     'APP_CONFIG_CACHE' => '/tmp/config.php',
     'APP_EVENTS_CACHE' => '/tmp/events.php',
     'APP_PACKAGES_CACHE' => '/tmp/packages.php',
@@ -56,4 +59,10 @@ foreach ($defaults as $key => $value) {
     }
 }
 
-require __DIR__ . '/../Upload_Code/public/index.php';
+try {
+    require __DIR__ . '/../Upload_Code/public/index.php';
+} catch (Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $e->getMessage() . PHP_EOL . $e->getFile() . ':' . $e->getLine();
+}
