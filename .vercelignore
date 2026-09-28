@@ -8,7 +8,5 @@ yarn-error.log
 .monkeycode-tmp-files
 documentation.txt
 license.txt
-dist
-Upload_Code/dist
 scripts
 .nvmrc
