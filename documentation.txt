@@ -1,0 +1,8 @@
+Server Requirements
+PHP 8.2 - 8.3
+Web Server: Apache / Nginx
+Database: MySQL 5.7+
+Mail Server With Catch-All function
+
+https://devgive.com/project/view.php?id=27
+
