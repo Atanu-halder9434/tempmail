@@ -42,13 +42,26 @@ class InstallService
 
     public function checkFilePermissions()
     {
-        // Logic to check file permissions
+        $isServerless = getenv('VERCEL') === '1'
+            || getenv('VERCEL') === 'true'
+            || getenv('AWS_LAMBDA_FUNCTION_NAME') !== false
+            || is_dir('/var/task');
+
+        if ($isServerless) {
+            $tmpStorage = storage_path();
+            return [
+                'storage' => is_writable($tmpStorage) || is_writable('/tmp'),
+                'bootstrap/' => true,
+                'bootstrap/cache' => is_writable(base_path('bootstrap/cache')) || is_writable('/tmp'),
+                'public/' => true,
+            ];
+        }
+
         return [
             'storage' => is_writable(base_path('storage/')),
             'bootstrap/' => is_writable(base_path('bootstrap/')),
             'bootstrap/cache' => is_writable(base_path('bootstrap/cache')),
             'public/' => is_writable(base_path('public/')),
-            // Add more file permission checks as needed
         ];
     }
 

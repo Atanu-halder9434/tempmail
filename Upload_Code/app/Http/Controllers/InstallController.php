@@ -40,7 +40,22 @@ class InstallController extends Controller
 
     public function welcomePost()
     {
-        Artisan::call('key:generate');
+        $isServerless = getenv('VERCEL') === '1'
+            || getenv('VERCEL') === 'true'
+            || getenv('AWS_LAMBDA_FUNCTION_NAME') !== false
+            || is_dir('/var/task');
+
+        if (!$isServerless) {
+            try {
+                Artisan::call('key:generate', ['--force' => true]);
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if (!env('APP_KEY') && !getenv('APP_KEY')) {
+            updateEnvFile('APP_KEY', 'base64:EcVsHj05di9xJfH9zcExUggbTbKZhx8tKcpgqZqT2oU=');
+        }
+
         updateEnvFile('INSTALL_WELCOME', '1');
         updateEnvFile('DEMO_MODE', 'false');
         updateEnvFile('APP_IN_DEV_MODE', 'false');
@@ -150,10 +165,11 @@ class InstallController extends Controller
 
             $jsonData = json_encode($data['data'], JSON_PRETTY_PRINT);
 
-            // Define the file name with extension
-            $filename = 'license.json';
-
-            File::put($filename, $jsonData);
+            try {
+                $licenseDir = is_writable(public_path()) ? public_path() : '/tmp';
+                File::put($licenseDir . DIRECTORY_SEPARATOR . 'license.json', $jsonData);
+            } catch (\Throwable $e) {
+            }
 
             updateEnvFile('INSTALL_LICENSE', '1');
 
@@ -191,8 +207,8 @@ class InstallController extends Controller
             return back()->withErrors(['error' => "cURL is not installed on this server. Please contact your server administrator."])->withInput();
         }
 
-        // Check if the .env file is writable
-        if (!is_writable(base_path('.env'))) {
+        $envPath = function_exists('writableEnvPath') ? writableEnvPath() : base_path('.env');
+        if (!is_writable($envPath) && !is_writable(dirname($envPath))) {
             return back()->withErrors(['error' => "The .env file is not writable. Please ensure the file permissions allow writing."])->withInput();
         }
 

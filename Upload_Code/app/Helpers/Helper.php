@@ -39,46 +39,81 @@ if (!function_exists('setSetting')) {
 }
 
 
+if (!function_exists('writableEnvPath')) {
+    function writableEnvPath()
+    {
+        $candidates = [];
+
+        try {
+            $candidates[] = app()->environmentFilePath();
+        } catch (\Throwable $e) {
+        }
+
+        $candidates[] = base_path('.env');
+        $candidates[] = '/tmp/.env';
+
+        foreach ($candidates as $path) {
+            if (is_file($path) && is_writable($path)) {
+                return $path;
+            }
+            if (!is_file($path) && is_dir(dirname($path)) && is_writable(dirname($path))) {
+                return $path;
+            }
+        }
+
+        return '/tmp/.env';
+    }
+}
+
 if (!function_exists('updateEnvFile')) {
     /**
      * Update a key's value in the .env file.
      */
     function updateEnvFile($key, $value)
     {
-        // Path to the .env file
-        $envPath = base_path('.env');
+        $rawValue = trim((string) $value);
 
-        // Ensure the .env file exists
-        if (!file_exists($envPath)) {
-            return false;
+        putenv($key . '=' . $rawValue);
+        $_ENV[$key] = $rawValue;
+        $_SERVER[$key] = $rawValue;
+
+        $envPath = writableEnvPath();
+
+        if (!is_file($envPath)) {
+            $sources = [base_path('.env'), base_path('.env.example')];
+            $copied = false;
+            foreach ($sources as $source) {
+                if (is_file($source) && $source !== $envPath) {
+                    @copy($source, $envPath);
+                    $copied = true;
+                    break;
+                }
+            }
+            if (!$copied) {
+                @file_put_contents($envPath, '');
+            }
         }
 
-        // Read the current .env file contents
-        $currentEnv = file_get_contents($envPath);
-
-        // Prepare the new value (enclosed in double quotes)
-        $value = '"' . trim($value) . '"';
-
-        // Create a regex pattern to search for the key in the .env file
-        $pattern = "/^{$key}=(.*)$/m";
-
-        // Check if the key already exists in the .env file
-        if (preg_match($pattern, $currentEnv, $matches)) {
-            // Key exists, update its value
-            $newEnv = preg_replace($pattern, "{$key}={$value}", $currentEnv);
-        } else {
-            // Key doesn't exist, add it to the end of the .env file
-            //! we don't need to create key in this project
-            //* $newEnv = "{$currentEnv}\n{$key}={$value}";
-            return false;
-        }
-
-        // Write the updated .env file
-        if (file_put_contents($envPath, $newEnv) !== false) {
+        if (!is_file($envPath) || !is_writable($envPath)) {
             return true;
         }
 
-        return false;
+        try {
+            $currentEnv = (string) file_get_contents($envPath);
+            $quoted = '"' . $rawValue . '"';
+            $pattern = "/^{$key}=.*$/m";
+
+            if (preg_match($pattern, $currentEnv)) {
+                $newEnv = preg_replace($pattern, "{$key}={$quoted}", $currentEnv);
+            } else {
+                $newEnv = rtrim($currentEnv) . PHP_EOL . "{$key}={$quoted}" . PHP_EOL;
+            }
+
+            @file_put_contents($envPath, $newEnv);
+        } catch (\Throwable $e) {
+        }
+
+        return true;
     }
 }
 

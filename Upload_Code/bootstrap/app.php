@@ -98,10 +98,37 @@ $app = Application::configure(basePath: dirname(__DIR__))
         //
     })->create();
 
-$isVercel = getenv('VERCEL') === '1' || getenv('VERCEL') === 'true';
+$isVercel = getenv('VERCEL') === '1'
+    || getenv('VERCEL') === 'true'
+    || getenv('AWS_LAMBDA_FUNCTION_NAME') !== false
+    || is_dir('/var/task');
 
 if ($isVercel) {
     $app->useStoragePath('/tmp/storage');
+
+    try {
+        $tmpEnv = '/tmp/.env';
+        if (!is_file($tmpEnv)) {
+            $sources = [
+                $app->basePath('.env'),
+                $app->basePath('.env.example'),
+                dirname($app->basePath()) . '/.env',
+                dirname($app->basePath()) . '/.env.example',
+            ];
+            $copied = false;
+            foreach ($sources as $source) {
+                if (is_file($source) && @copy($source, $tmpEnv)) {
+                    $copied = true;
+                    break;
+                }
+            }
+            if (!$copied) {
+                @file_put_contents($tmpEnv, '');
+            }
+        }
+        $app->useEnvironmentPath('/tmp');
+    } catch (\Throwable $e) {
+    }
 }
 
 $parentVendor = dirname(__DIR__, 2) . '/vendor';

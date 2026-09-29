@@ -44,6 +44,24 @@ $directories = [
     __DIR__ . '/../Upload_Code/bootstrap/cache',
 ];
 
+$tmpEnv = '/tmp/.env';
+if (!is_file($tmpEnv)) {
+    $envSources = [
+        __DIR__ . '/../Upload_Code/.env',
+        __DIR__ . '/../Upload_Code/.env.example',
+        __DIR__ . '/../.env',
+        __DIR__ . '/../.env.example',
+    ];
+    foreach ($envSources as $envSource) {
+        if (is_file($envSource) && @copy($envSource, $tmpEnv)) {
+            break;
+        }
+    }
+    if (!is_file($tmpEnv)) {
+        @file_put_contents($tmpEnv, '');
+    }
+}
+
 foreach ($directories as $directory) {
     if (!is_dir($directory)) {
         mkdir($directory, 0755, true);
