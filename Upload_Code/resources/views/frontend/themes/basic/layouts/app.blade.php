@@ -15,6 +15,7 @@
     <!-- Main Stylesheet (Critical for Layout) - Always Load -->
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/themes/basic/css/style.css?v=' . env('SITE_VERSION')) }}" />
+    <link rel="stylesheet" href="{{ asset('assets/themes/basic/css/vibe.css?v=' . env('SITE_VERSION')) }}" />
     <!-- Preload Critical CSS Files -->
     <link rel="preload" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" as="style">
     <!-- Asynchronously Load Non-Critical CSS Files -->

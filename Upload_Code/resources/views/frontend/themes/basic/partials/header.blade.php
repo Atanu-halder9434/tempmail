@@ -7,6 +7,11 @@
     </div>
 
     <div class="particle1"></div>
+    <div class="vibe-orbs" aria-hidden="true">
+        <span class="vibe-orb vibe-orb-1"></span>
+        <span class="vibe-orb vibe-orb-2"></span>
+        <span class="vibe-orb vibe-orb-3"></span>
+    </div>
 
     <div class="custom-shape-divider-bottom-1696181426">
         <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">

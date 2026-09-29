@@ -1082,3 +1082,87 @@ td:last-child {
     border-radius: 10px;
     text-align: center;
 }
+
+:root {
+    --primary_color: #7c3aed;
+    --primary_opacity: rgba(124, 58, 237, 0.16);
+    --secondary_color: #22d3ee;
+    --sidebar_background_color: rgba(8, 12, 32, 0.72);
+    --cards_background_color: rgba(255, 255, 255, 0.08);
+    --elements_text_color: #e2e8f0;
+    --text_color: #f8fafc;
+    --text_muted: #94a3b8;
+    --background_color: #070b1a;
+    --success_color: #34d399;
+    --border_color: rgba(255, 255, 255, 0.12);
+}
+
+body {
+    font-family: Outfit, Inter, sans-serif;
+    background:
+        radial-gradient(900px 500px at 8% -10%, rgba(124, 58, 237, 0.4), transparent 55%),
+        radial-gradient(700px 420px at 100% 0%, rgba(34, 211, 238, 0.28), transparent 50%),
+        radial-gradient(800px 500px at 50% 110%, rgba(244, 114, 182, 0.16), transparent 50%),
+        #070b1a;
+    color: #f8fafc;
+}
+
+.steps-page {
+    background: transparent;
+    min-height: 100vh;
+}
+
+.steps-sidebar {
+    background: rgba(8, 12, 32, 0.7);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    box-shadow: 20px 0 50px rgba(2, 6, 23, 0.25);
+}
+
+.steps-content {
+    background: transparent;
+}
+
+.steps-body {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 28px;
+    backdrop-filter: blur(20px);
+    box-shadow:
+        0 30px 80px rgba(2, 6, 23, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transform: perspective(1200px) rotateY(-4deg);
+    color: #e2e8f0;
+}
+
+.steps-sidebar-item-title,
+.steps-sidebar-footer a span,
+.fw-light,
+.text-muted {
+    color: #cbd5e1 !important;
+}
+
+.btn.btn-primary,
+.btn.btn-secondary {
+    background-image: linear-gradient(135deg, #7c3aed, #2563eb 50%, #22d3ee);
+    border: 0;
+    box-shadow: 0 12px 30px rgba(124, 58, 237, 0.35) !important;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    opacity: 1;
+}
+
+.form-control,
+.form-group {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.form-control:focus {
+    border-color: #22d3ee;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}

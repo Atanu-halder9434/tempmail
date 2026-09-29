@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/fontawesome.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap-tagsinput.css') }}" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ asset('assets/css/install.css?v=' . env('SITE_VERSION')) }}" />
 
 
