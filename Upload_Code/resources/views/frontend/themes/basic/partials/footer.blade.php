@@ -1,4 +1,3 @@
-<!-- Start Go Up -->
 <div class="go-up">
     <i class="fa fa-chevron-up"></i>
 </div>
@@ -18,9 +17,7 @@
     </div>
 @endif
 
-<!-- Start Footer -->
 <footer class="footer">
-    <!-- Start Footer Upper -->
     <div class="footer-upper">
         <div class="container">
             <div class="row row-cols-1 row-cols-sm-2 align-items-center g-4">
@@ -30,7 +27,6 @@
                     </a>
                 </div>
                 <div class="col d-flex justify-content-center justify-content-sm-end">
-                    <!-- Start Footer Links -->
                     <div class="footer-links">
                         @foreach ($menus as $menu)
                             <a @if ($menu->is_external) target="_blank" @endif
@@ -38,13 +34,10 @@
                                 {{ $menu->name }}</a>
                         @endforeach
                     </div>
-                    <!-- End Footer Links -->
                 </div>
             </div>
         </div>
     </div>
-    <!-- End Footer Upper -->
-    <!-- Start Footer Lower -->
     <div class="footer-lower">
         <div class="container">
             <p class="text-center mb-0 lead">
@@ -55,6 +48,4 @@
             </p>
         </div>
     </div>
-    <!-- End Footer Lower -->
 </footer>
-<!-- End Footer -->

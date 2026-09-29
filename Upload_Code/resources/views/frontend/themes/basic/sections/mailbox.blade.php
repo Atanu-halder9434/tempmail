@@ -1,7 +1,6 @@
-<!-- Start Section -->
-<section class="section pt-5">
+<section class="section pt-2">
     <div class="container">
-        <div class="section-inner ">
+        <div class="section-inner">
 
             @if ($ad = ad('mailbox_top'))
                 <div class="ad ad-h mx-auto mb-4">

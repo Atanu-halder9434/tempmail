@@ -20,7 +20,7 @@
     <link rel="preload" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" as="style">
     <!-- Asynchronously Load Non-Critical CSS Files -->
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Mulish:wght@200;300;400;500;600;700;800;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
         media="print" onload="this.media='all'">
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/fontawesome.min.css') }}" media="print"
         onload="this.media='all'">
