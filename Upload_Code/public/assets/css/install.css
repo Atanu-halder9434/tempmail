@@ -1166,3 +1166,61 @@ body {
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
 }
+
+.steps-body {
+    transform: none;
+    overflow: visible;
+}
+
+.install-table {
+    width: 100% !important;
+    color: #e2e8f0;
+    --bs-table-bg: transparent;
+    --bs-table-color: #e2e8f0;
+    --bs-table-border-color: rgba(255, 255, 255, 0.1);
+    --bs-table-hover-bg: rgba(124, 58, 237, 0.12);
+    --bs-table-hover-color: #fff;
+}
+
+.install-table th,
+.install-table td {
+    white-space: normal;
+    vertical-align: middle;
+    color: #e2e8f0 !important;
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.install-table thead th {
+    background: rgba(124, 58, 237, 0.22) !important;
+    color: #fff !important;
+}
+
+.req-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.req-pass {
+    background: #10b981;
+    color: #fff;
+}
+
+.req-fail {
+    background: #ef4444;
+    color: #fff;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fecaca;
+}

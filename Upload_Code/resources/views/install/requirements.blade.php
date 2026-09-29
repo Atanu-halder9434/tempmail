@@ -12,54 +12,40 @@
                     </p>
                 </div>
                 <div class="text-start">
-                    <div class="table">
-                        <div class="table-inner">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle">
-                                    <thead>
+                    <div class="table-inner">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle install-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('Extensions') }}</th>
+                                        <th class="text-center">{{ __('Status') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>{{ __('PHP Version') }}</td>
+                                        <td class="text-center">
+                                            @if ($requirements['php_version'])
+                                                <span class="req-badge req-pass">Pass</span>
+                                            @else
+                                                <span class="req-badge req-fail">Fail</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    @foreach ($requirements['extensions'] as $extension => $status)
                                         <tr>
-                                            <th>{{ __('Extensions') }}</th>
-                                            <th class="text-center">{{ __('Status') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>
-                                                {{ __('PHP Version') }}
-                                            </td>
+                                            <td>{{ ucfirst($extension) }} {{ __('Extension') }}</td>
                                             <td class="text-center">
-                                                @if ($requirements['php_version'])
-                                                    <div class="bg-success req-circle">
-                                                        <i class="fa fa-check"></i>
-                                                    </div>
+                                                @if ($status)
+                                                    <span class="req-badge req-pass">Pass</span>
                                                 @else
-                                                    <div class="bg-danger req-circle">
-                                                        <i class="fa fa-times"></i>
-                                                    </div>
+                                                    <span class="req-badge req-fail">Fail</span>
                                                 @endif
                                             </td>
                                         </tr>
-                                        @foreach ($requirements['extensions'] as $extension => $status)
-                                            <tr>
-                                                <td>
-                                                    {{ ucfirst($extension) }} {{ __('Extension') }}
-                                                </td>
-                                                <td class="text-end">
-                                                    @if ($status)
-                                                        <div class="bg-success req-circle">
-                                                            <i class="fa fa-check"></i>
-                                                        </div>
-                                                    @else
-                                                        <div class="bg-danger req-circle">
-                                                            <i class="fa fa-times"></i>
-                                                        </div>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

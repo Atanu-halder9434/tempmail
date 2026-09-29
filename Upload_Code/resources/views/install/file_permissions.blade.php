@@ -11,39 +11,30 @@
                     </p>
                 </div>
                 <div class="text-start">
-                    <div class="table">
-                        <div class="table-inner">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle">
-                                    <thead>
+                    <div class="table-inner">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle install-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('Directory') }}</th>
+                                        <th class="text-center">{{ __('Status') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($permissions as $directory => $isWritable)
                                         <tr>
-                                            <th>{{ __('Directory') }}</th>
-                                            <th class="text-center">{{ __('Status') }}</th>
+                                            <td>{{ $directory }}</td>
+                                            <td class="text-center">
+                                                @if ($isWritable)
+                                                    <span class="req-badge req-pass">Pass</span>
+                                                @else
+                                                    <span class="req-badge req-fail">Fail</span>
+                                                @endif
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-
-                                        @foreach ($permissions as $directory => $isWritable)
-                                            <tr>
-                                                <td>
-                                                    {{ $directory }}
-                                                </td>
-                                                <td class="text-end">
-                                                    @if ($isWritable)
-                                                        <div class="bg-success req-circle">
-                                                            <i class="fa fa-check"></i>
-                                                        </div>
-                                                    @else
-                                                        <div class="bg-danger req-circle">
-                                                            <i class="fa fa-times"></i>
-                                                        </div>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
