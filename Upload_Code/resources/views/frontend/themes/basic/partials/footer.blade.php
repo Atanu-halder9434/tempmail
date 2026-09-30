@@ -42,11 +42,11 @@
     <div class="footer-lower">
         <div class="container">
             <div class="tm-copy-stack">
-                <p class="mb-0 tm-copy-line">&copy; <span data-year></span></p>
-                <p class="mb-0 tm-copy-line"><span class="tm-copy-sep">|</span> Version {{ env('SITE_VERSION', '2.5') }} <span class="tm-copy-sep">|</span></p>
+                <p class="mb-0 tm-copy-line">&copy;<span data-year></span></p>
+                <p class="mb-0 tm-copy-line">| Version {{ env('SITE_VERSION', '2.5') }} |</p>
                 <p class="mb-0 tm-copy-line"><a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a></p>
                 <p class="mb-0 tm-copy-line">Made by Arup with ❣️</p>
-                <p class="mb-0 tm-copy-line"><span class="tm-copy-sep">|</span> Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a> <span class="tm-copy-sep">|</span> Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a></p>
+                <p class="mb-0 tm-copy-line">| Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a> | Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>|</p>
             </div>
         </div>
     </div>
