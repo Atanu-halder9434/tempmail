@@ -755,6 +755,7 @@ a:hover {
         transition: .3s;
         visibility: hidden;
         opacity: 0;
+        pointer-events: none;
     }
 }
 
@@ -1029,6 +1030,7 @@ a:hover {
     .nav .nav-inner .nav-menu.show {
         visibility: visible;
         opacity: 1;
+        pointer-events: auto;
     }
 }
 
@@ -2957,7 +2959,7 @@ button.btn.btn-link.p-0.m-0.align-baseline {
 }
 
 .select2-container {
-    z-index: 200000000000;
+    z-index: 1055;
 }
 
 .select2-container-custom-span {
@@ -3607,6 +3609,14 @@ button:disabled {
     display: flex;
     align-items: center;
     justify-content: center;
+    pointer-events: none;
+}
+
+.preloader.is-hidden {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 .spinner {

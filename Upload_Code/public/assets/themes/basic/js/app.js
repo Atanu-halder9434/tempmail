@@ -1,8 +1,10 @@
 $(document).ready(function() {
 
-
-    new ClipboardJS('.btn-copy');
-
+    try {
+        if (typeof ClipboardJS !== "undefined") {
+            new ClipboardJS('.btn-copy');
+        }
+    } catch (e) {}
 
 
     $(".btn-copy").click(function() {
@@ -28,7 +30,11 @@ $(document).ready(function() {
 
 
 
-    AOS.init({disable: 'mobile'});
+    try {
+        if (typeof AOS !== "undefined") {
+            AOS.init({disable: 'mobile'});
+        }
+    } catch (e) {}
 
 
     var email = $("#mainEmail"),
@@ -45,7 +51,11 @@ $(document).ready(function() {
     const secondaryColor = rootStyles.getPropertyValue('--secondary_color').trim();
 
 
-    transferCompletedAudio = new Audio(BASE_PATH + "assets/audio/notification.mp3");
+    try {
+        transferCompletedAudio = new Audio(BASE_PATH + "assets/audio/notification.mp3");
+    } catch (e) {
+        transferCompletedAudio = { play: function() { return Promise.resolve(); } };
+    }
 
     $("#refresh").click(function(e) {
         e.preventDefault(); // Prevent the default link behavior
@@ -152,6 +162,7 @@ $(document).ready(function() {
         if (email.val().length == 0 || email.val() == landing || pass) {
             setButtonState(true);
             email.val(landing);
+            clearInterval(window.myLanding);
             window.myLanding = setInterval(function() {
                 var val = "";
                 switch (email.val()) {
@@ -207,8 +218,11 @@ $(document).ready(function() {
     function success_message(data, message = null)  {
 
         if (message != null) {
-            //console.log(message);
-            flasher.success(message, flasher_success);
+            try {
+                if (typeof flasher !== "undefined") {
+                    flasher.success(message, flasher_success);
+                }
+            } catch (e) {}
         }
 
         clearInterval(window.myLanding);
@@ -216,15 +230,17 @@ $(document).ready(function() {
         var res = parseData(data);
 
         window.check_is_runing = true;
-        email.val(res.mailbox);
-        email_token.val(res.email_token);
-        ////console.log(res.mailbox);
+        if (res.mailbox) {
+            email.val(res.mailbox);
+        }
+        if (res.email_token) {
+            email_token.val(res.email_token);
+        }
 
-        //updateEmailHistory(res.mailbox);
-
-        localStorage.setItem('histories', JSON.stringify(res.histories));
-        let histories = JSON.parse(localStorage.getItem("histories"));
-        convertLocalStorageEmailsToHtmlHistory(histories, true);
+        try {
+            localStorage.setItem('histories', JSON.stringify(res.histories || []));
+            convertLocalStorageEmailsToHtmlHistory(res.histories || [], true);
+        } catch (e) {}
 
         window.stop = false;
 
@@ -259,20 +275,24 @@ $(document).ready(function() {
             })
             .then(function(response) {
 
-                Progress.configure({
-                    color: [secondaryColor]
-                });
-                Progress.configure({
-                    speed: 1
-                });
-                Progress.complete();
+                try {
+                    if (typeof Progress !== "undefined") {
+                        Progress.configure({
+                            color: [secondaryColor]
+                        });
+                        Progress.configure({
+                            speed: 1
+                        });
+                        Progress.complete();
+                    }
+                } catch (e) {}
 
 
                 //console.log(response);
                 var res = success_message(response.data);
 
 
-                if (res.messages.length == 0) {
+                if (!res.messages || res.messages.length == 0) {
                     $(".mailbox").addClass("empty");
                     $("#mailbox").html("");
                 } else {
@@ -282,7 +302,13 @@ $(document).ready(function() {
 
                 var count_notification = 0;
 
-                _.forEach(res.messages, function(item, index, object) {
+                var messageList = (res && res.messages) ? res.messages : [];
+                var forEachFn = (typeof _ !== "undefined" && _.forEach) ? _.forEach : function(arr, cb) {
+                    for (var i = 0; i < arr.length; i++) {
+                        cb(arr[i], i, arr);
+                    }
+                };
+                forEachFn(messageList, function(item, index, object) {
 
                     if (saveIdToLocalStorage(item.id)) {
                         count_notification++;
@@ -311,7 +337,7 @@ $(document).ready(function() {
                                     <!-- End Mailbox Item Col -->
                                     <!-- Start Mailbox Item Col -->
                                     <div class="mailbox-item-col small">
-                                        <time>${moment(item.receivedAt).format("hh:mm A DD/MM/YYYY ")}</time>
+                                        <time>${(typeof moment !== "undefined") ? moment(item.receivedAt).format("hh:mm A DD/MM/YYYY ") : (item.receivedAt || "")}</time>
                                     </div>
                                     <!-- End Mailbox Item Col -->
                                     ${is_seen}
@@ -331,16 +357,18 @@ $(document).ready(function() {
 
             })
             .catch(function(error) {
-                if (axios.isCancel(error)) {
+                if (axios.isCancel && axios.isCancel(error)) {
                     console.log("Axios request was cancelled by user");
                 } else {
-
-                    console.log("Error occurred: ", error);
-                    //console.log("Error occurred: ", error.response.data.message);
-                    //window.check_is_runing = true;
-                    email.val(error.response.data.message);
                     clearInterval(window.myLanding);
-
+                    var message = (error && error.response && error.response.data && error.response.data.message)
+                        ? error.response.data.message
+                        : null;
+                    if (message) {
+                        email.val(message);
+                    }
+                    window.check_is_runing = true;
+                    setButtonState();
                 }
             });
 
@@ -788,12 +816,25 @@ $(document).ready(function() {
     }
 
 
+    if (typeof window.check_recaptcha === "undefined") {
+        window.check_recaptcha = true;
+    }
+    window.recaptchaTries = 0;
     function recaptcha_works() {
         if (window.check_recaptcha) {
             messages();
             clearInterval(window.set_recaptch);
+        } else if (typeof grecaptcha !== "undefined" && grecaptcha.execute) {
+            try {
+                grecaptcha.execute();
+            } catch (e) {}
         } else {
-            grecaptcha.execute();
+            window.recaptchaTries++;
+            if (window.recaptchaTries > 8) {
+                window.check_recaptcha = true;
+                messages();
+                clearInterval(window.set_recaptch);
+            }
         }
     }
 
@@ -801,9 +842,17 @@ $(document).ready(function() {
 
     if (mailbox_email) {
         try {
-            setInterval(check_messgaes, 1000 * fetch_time);
+            var pollMs = parseInt(fetch_time, 10);
+            if (!pollMs || pollMs < 5) {
+                pollMs = 8;
+            }
+            setInterval(check_messgaes, 1000 * pollMs);
             window.set_recaptch = setInterval(recaptcha_works, 1000);
-        } catch (error) {}
+            recaptcha_works();
+        } catch (error) {
+            window.check_recaptcha = true;
+            messages();
+        }
     }
 
     $("#random_code").click(function() {

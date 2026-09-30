@@ -1,6 +1,24 @@
-$(window).on("load", function() {
-    $(".preloader").fadeOut("slow");
-});
+function hidePreloader() {
+    var preloader = document.querySelector(".preloader");
+    if (!preloader) {
+        return;
+    }
+    preloader.classList.add("is-hidden");
+    preloader.style.display = "none";
+    preloader.style.pointerEvents = "none";
+    preloader.style.opacity = "0";
+    preloader.style.visibility = "hidden";
+}
+
+hidePreloader();
+document.addEventListener("DOMContentLoaded", hidePreloader);
+window.addEventListener("load", hidePreloader);
+window.addEventListener("pageshow", hidePreloader);
+setTimeout(hidePreloader, 400);
+
+if (window.jQuery) {
+    $(window).on("load", hidePreloader);
+}
 
 
 "use strict";

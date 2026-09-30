@@ -50,6 +50,15 @@ a {
 
 .preloader {
     background: #07061a;
+    pointer-events: none !important;
+}
+
+.preloader.is-hidden {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
 }
 
 .preloader .spinner {
@@ -464,9 +473,9 @@ a {
 }
 
 .tm-inbox-section {
-    margin-top: -28px;
+    margin-top: 12px;
     position: relative;
-    z-index: 3;
+    z-index: 1;
 }
 
 .section .section-header .section-title-sm {

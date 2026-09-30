@@ -64,6 +64,24 @@
         <div class="preloader">
             <div class="spinner"></div>
         </div>
+        <script>
+            (function () {
+                function hidePreloader() {
+                    var preloader = document.querySelector(".preloader");
+                    if (!preloader) {
+                        return;
+                    }
+                    preloader.classList.add("is-hidden");
+                    preloader.style.display = "none";
+                    preloader.style.pointerEvents = "none";
+                    preloader.style.opacity = "0";
+                    preloader.style.visibility = "hidden";
+                }
+                hidePreloader();
+                window.addEventListener("load", hidePreloader);
+                setTimeout(hidePreloader, 600);
+            })();
+        </script>
     @endif
 
     @include('partials.body')
