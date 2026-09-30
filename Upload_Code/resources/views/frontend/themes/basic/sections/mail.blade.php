@@ -16,7 +16,11 @@
                         <input id="email_token" hidden value="" />
                         <button class="mail-input-copy btn btn-secondary disable-button btn-copy" disabled
                             data-clipboard-target="#mainEmail" aria-label="Copy email address">
-                            <i class="far fa-clone" id="copyIcon"></i>
+                            <i class="fa-solid fa-copy" id="copyIcon"></i>
+                            <svg class="tm-copy-svg" id="copySvg" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                                <path d="M4 16V6a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2"></path>
+                            </svg>
                         </button>
                     </div>
                 </div>
@@ -54,13 +58,13 @@
                 id='delete' aria-label="{{ translate('Delete') }}">
                 <i class="fa fa-times"></i> <span class="mail-action-text">{{ translate('Delete') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md disable-button d-none" id="show_qr_code"
+            <button disabled class="mail-action btn btn-light btn-md disable-button" id="show_qr_code"
                 aria-label="{{ translate('QR Code') }}">
-                <i class="fa-solid fa-qrcode"></i>
+                <i class="fa-solid fa-qrcode"></i> <span class="mail-action-text">{{ translate('QR Code') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md disable-button d-none" id="show_history"
+            <button disabled class="mail-action btn btn-light btn-md disable-button" id="show_history"
                 aria-label="{{ translate('History') }}">
-                <i class="fa-solid fa-clock-rotate-left"></i>
+                <i class="fa-solid fa-clock-rotate-left"></i> <span class="mail-action-text">{{ translate('History') }}</span>
             </button>
         </div>
     </div>

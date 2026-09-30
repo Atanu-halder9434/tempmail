@@ -109,6 +109,11 @@
     <!-- Main Script - Typically responsible for page interaction -->
     <script src="{{ asset('assets/themes/basic/js/main.js?v=' . env('SITE_VERSION')) }}" defer></script>
     <script>
+        document.querySelectorAll("[data-year]").forEach(function (el) {
+            el.textContent = new Date().getFullYear() || "2026";
+        });
+    </script>
+    <script>
         var BASE_PATH = "{{ url('/') }}/";
         var landing = "{{ trim(translate('landing')) }}",
             search_history_message = "{{ trim(translate('Not found emails with')) }}",

@@ -363,9 +363,31 @@ a {
     border: 0 !important;
     width: 50px;
     height: 50px;
+    min-width: 50px;
     border-radius: 50%;
     margin: 6px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
     box-shadow: 0 8px 18px rgba(34, 211, 238, 0.35);
+    z-index: 2;
+}
+
+.mail-wrapper .mail-selection .mail-select .mail-input .mail-input-copy #copyIcon {
+    display: none;
+}
+
+.mail-wrapper .mail-selection .mail-select .mail-input .mail-input-copy .tm-copy-svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    color: #fff;
+}
+
+.tm-actions-bar .mail-action .mail-action-text {
+    display: inline !important;
+    margin-left: 6px;
 }
 
 .tm-actions-bar {
@@ -406,6 +428,14 @@ a {
 
 .tm-actions-bar .mail-action:nth-child(4) {
     background: linear-gradient(135deg, #ff4d9d, #fb7185) !important;
+}
+
+.tm-actions-bar .mail-action:nth-child(5) {
+    background: linear-gradient(135deg, #64748b, #94a3b8) !important;
+}
+
+.tm-actions-bar .mail-action:nth-child(6) {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1) !important;
 }
 
 .tm-actions-bar .mail-action:hover {
