@@ -114,11 +114,6 @@
                                     {{ translate('Dashboard', 'general') }}
                                 </a>
                             @endauth
-                            @guest
-                                <a class="btn tm-premium-btn btn-md" href="{{ route('login') }}">
-                                    Premium
-                                </a>
-                            @endguest
                         </div>
                     </div>
                 </div>
