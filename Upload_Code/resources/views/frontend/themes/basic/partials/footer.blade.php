@@ -41,20 +41,22 @@
     </div>
     <div class="footer-lower">
         <div class="container">
-            <p class="text-center mb-2 lead tm-copy-meta">
-                &copy; <span data-year></span>
-                <span class="tm-copy-sep">|</span>
-                Version {{ env('SITE_VERSION', '2.5') }}
-                <span class="tm-copy-sep">|</span>
-                <a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a>
-            </p>
-            <p class="text-center mb-0 tm-copy-credits">
-                Made by Arup
-                <span class="tm-copy-sep">|</span>
-                Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a>
-                <span class="tm-copy-sep">|</span>
-                Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>
-            </p>
+            <div class="tm-copy-stack">
+                <p class="mb-1 tm-copy-meta">
+                    &copy;
+                    <span class="tm-copy-sep">|</span>
+                    Version {{ env('SITE_VERSION', '2.5') }}
+                    <span class="tm-copy-sep">|</span>
+                    <a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a>
+                </p>
+                <p class="mb-0 tm-copy-credits">
+                    Made by Arup
+                    <span class="tm-copy-sep">|</span>
+                    Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a>
+                    <span class="tm-copy-sep">|</span>
+                    Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>
+                </p>
+            </div>
         </div>
     </div>
 </footer>
