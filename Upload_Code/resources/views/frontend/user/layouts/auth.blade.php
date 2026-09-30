@@ -10,6 +10,7 @@
     <title>@yield('title')</title>
 
     <link rel="icon" type="image/png" href="{{ asset(getSetting('favicon')) }}" />
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
     <link rel="apple-touch-icon" href="{{ asset(getSetting('favicon')) }}" />
 
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/fontawesome.min.css') }}" />

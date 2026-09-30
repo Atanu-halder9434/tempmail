@@ -9,6 +9,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') {{ config('seotools.meta.defaults.separator') }} {{ getSetting('site_name') }} </title>
     <link rel="icon" type="image/png" href="{{ asset(getSetting('favicon')) }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset(getSetting('favicon')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/fontawesome.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap-tagsinput.css') }}" />

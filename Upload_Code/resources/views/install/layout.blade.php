@@ -10,7 +10,8 @@
     <title>
         @yield('title') {{ config('seotools.meta.defaults.separator') }} {{ config('lobage.script_name') }}
     </title>
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/fontawesome.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap-tagsinput.css') }}" />
