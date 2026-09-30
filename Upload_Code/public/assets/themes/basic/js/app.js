@@ -1,31 +1,59 @@
 $(document).ready(function() {
 
+    function copyMailboxToClipboard() {
+        var inputField = document.querySelector("#mainEmail");
+        var text = inputField && inputField.value ? String(inputField.value).replace(/\.+$/, "") : "";
+        if (!text) {
+            return;
+        }
+
+        function markCopied() {
+            var copyIcon = document.querySelector("#copyIcon");
+            var copySvg = document.querySelector("#copySvg");
+            if (copyIcon) {
+                copyIcon.classList.remove("far", "fa-clone");
+                copyIcon.classList.add("fas", "fa-check");
+                setTimeout(function() {
+                    copyIcon.classList.remove("fas", "fa-check");
+                    copyIcon.classList.add("far", "fa-clone");
+                }, 800);
+            }
+            if (copySvg) {
+                copySvg.style.opacity = "0.45";
+                setTimeout(function() {
+                    copySvg.style.opacity = "1";
+                }, 800);
+            }
+        }
+
+        function fallbackCopy() {
+            try {
+                if (inputField) {
+                    inputField.focus();
+                    inputField.select();
+                    inputField.setSelectionRange(0, text.length);
+                }
+                document.execCommand("copy");
+                markCopied();
+            } catch (e) {}
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    }
+
     try {
         if (typeof ClipboardJS !== "undefined") {
-            new ClipboardJS('.btn-copy');
+            new ClipboardJS(".btn-copy");
         }
     } catch (e) {}
 
-
-    $(".btn-copy").click(function() {
-        let copyIcon = document.querySelector("#copyIcon");
-        let inputField = document.querySelector("#mainEmail");
-
-        if (inputField) {
-            // Focus and select the input field
-            inputField.focus();
-            inputField.select();
-        }
-
-        if (copyIcon) {
-            copyIcon.classList.remove("far", "fa-clone");
-            copyIcon.classList.add("fas", "fa-check");
-
-            setTimeout(function() {
-                copyIcon.classList.remove("fas", "fa-check");
-                copyIcon.classList.add("far", "fa-clone");
-            }, 500);
-        }
+    $(document).on("click", ".btn-copy, .mail-select", function(e) {
+        e.preventDefault();
+        copyMailboxToClipboard();
     });
 
 
@@ -57,9 +85,17 @@ $(document).ready(function() {
         transferCompletedAudio = { play: function() { return Promise.resolve(); } };
     }
 
-    $("#refresh").click(function(e) {
-        e.preventDefault(); // Prevent the default link behavior
-        location.reload(); // Reload the page
+    $(document).on("click", "#refresh", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.stop = false;
+        window.check_is_runing = true;
+        setButtonState();
+        try {
+            call_messsage();
+        } catch (err) {
+            location.reload();
+        }
     });
 
     const iframe = document.getElementById('myContent');
@@ -213,18 +249,20 @@ $(document).ready(function() {
     }
 
 
-    // Enable or disable buttons based on the "disabled" parameter
     function setButtonState(disabled = false) {
         var buttons = $(".disable-button");
-
-        if (disabled) {
-            buttons.prop('disabled', true);
-        } else {
-            setTimeout(function() {
-                buttons.prop('disabled', false);
-            }, 500); // delay in milliseconds
+        if (window._buttonUnlockTimer) {
+            clearTimeout(window._buttonUnlockTimer);
+            window._buttonUnlockTimer = null;
         }
-
+        if (disabled) {
+            buttons.prop("disabled", true);
+            window._buttonUnlockTimer = setTimeout(function() {
+                buttons.prop("disabled", false);
+            }, 2500);
+        } else {
+            buttons.prop("disabled", false);
+        }
     }
 
     // Parse data into an object, handling possible errors
@@ -407,46 +445,63 @@ $(document).ready(function() {
     let resetClicksTimeout;
 
 
-    $("#delete").click(function() {
+    function applyLocalMailbox(message) {
+        var localMail = makeLocalMailbox();
+        email.val(localMail);
+        if (email_token && email_token.length) {
+            email_token.val(localMail);
+        }
+        window.stop = false;
+        window.check_is_runing = true;
+        setButtonState();
+        try {
+            if (typeof flasher !== "undefined" && message) {
+                flasher.success(message, flasher_success);
+            }
+        } catch (e) {}
+        try {
+            call_messsage();
+        } catch (e) {}
+    }
 
-        // Increment click count
+    $(document).on("click", "#delete", function(e) {
+        e.preventDefault();
         clickCount++;
 
-        // If this is the first click, start the timer to reset the count
         if (!resetClicksTimeout) {
             resetClicksTimeout = setTimeout(function() {
                 clickCount = 0;
                 resetClicksTimeout = null;
-            }, 60000); // Reset after 1 second
+            }, 60000);
         }
 
-        // If clicks exceed 2 within 1 second, prevent further actions and show alert
         if (clickCount > 2) {
-            flasher.error(limit_error, flasher_error);
-
-
-            //alert("You can only click up to 2 times per second.");
-            return; // Prevent further execution if more than 2 clicks in 1 second
+            try {
+                if (typeof flasher !== "undefined") {
+                    flasher.error(limit_error, flasher_error);
+                }
+            } catch (err) {}
+            return;
         }
-
 
         window.stop = true;
         landing_email(true);
 
-        axios.post(BASE_PATH + 'delete', {
+        if (typeof axios === "undefined") {
+            applyLocalMailbox(typeof email_deleted_message !== "undefined" ? email_deleted_message : null);
+            return;
+        }
+
+        axios.post(BASE_PATH + "delete", {
                 _token: _token
             })
             .then(function(response) {
-                //console.log(response);
                 success_message(response.data, email_deleted_message);
                 call_messsage();
             })
-            .catch(function(error) {
-                //alert("delete" + error);
-                window.stop = false;
-                setButtonState();
+            .catch(function() {
+                applyLocalMailbox(typeof email_deleted_message !== "undefined" ? email_deleted_message : null);
             });
-
     });
 
 
@@ -497,24 +552,26 @@ $(document).ready(function() {
                 setButtonState();
                 email.val(old_email);
 
-                var errors = error.response.data.errors
-
-                for (const field in errors) {
-                    if (errors.hasOwnProperty(field)) {
-                        const errorMessages = errors[field];
-                        errorMessages.forEach(errorMessage => {
-                            console.log(errorMessage);
-                            flasher.error(errorMessage, flasher_error);
-                        });
+                var errors = error && error.response && error.response.data ? error.response.data.errors : null;
+                if (errors) {
+                    for (const field in errors) {
+                        if (errors.hasOwnProperty(field)) {
+                            const errorMessages = errors[field];
+                            errorMessages.forEach(function(errorMessage) {
+                                try {
+                                    if (typeof flasher !== "undefined") {
+                                        flasher.error(errorMessage, flasher_error);
+                                    }
+                                } catch (e) {}
+                            });
+                        }
                     }
                 }
-
-
             });
     });
 
 
-    $("#change_email").click(function() {
+    $(document).on("click", "#change_email", function() {
 
         var name = $("#random_code_input").val();
         var domain = $("#name_domain").val();
@@ -524,7 +581,18 @@ $(document).ready(function() {
 
         landing_email(true);
 
-        // clear box function
+        if (typeof axios === "undefined") {
+            var fallback = (name && domain) ? (name + "@" + domain) : makeLocalMailbox();
+            email.val(fallback);
+            if (email_token && email_token.length) {
+                email_token.val(fallback);
+            }
+            try {
+                $("#changeEmail").modal("hide");
+            } catch (e) {}
+            applyLocalMailbox(typeof email_changed_message !== "undefined" ? email_changed_message : null);
+            return;
+        }
 
         axios.post(BASE_PATH + 'change', {
                 _token: _token,
@@ -543,25 +611,35 @@ $(document).ready(function() {
 
             })
             .catch(function(error) {
-
-
-                var errors = error.response.data.errors
-
-                for (const field in errors) {
-                    if (errors.hasOwnProperty(field)) {
-                        const errorMessages = errors[field];
-                        errorMessages.forEach(errorMessage => {
-                            console.log(errorMessage);
-                            flasher.error(errorMessage, flasher_error);
-                        });
+                var errors = error && error.response && error.response.data ? error.response.data.errors : null;
+                if (errors) {
+                    for (const field in errors) {
+                        if (errors.hasOwnProperty(field)) {
+                            const errorMessages = errors[field];
+                            errorMessages.forEach(function(errorMessage) {
+                                try {
+                                    if (typeof flasher !== "undefined") {
+                                        flasher.error(errorMessage, flasher_error);
+                                    }
+                                } catch (e) {}
+                            });
+                        }
                     }
+                    clearInterval(window.myLanding);
+                    window.stop = false;
+                    setButtonState();
+                    email.val(old_email);
+                    return;
                 }
-
-                clearInterval(window.myLanding);
-                window.stop = false;
-                setButtonState();
-                email.val(old_email);
-
+                var fallback = (name && domain) ? (name + "@" + domain) : makeLocalMailbox();
+                email.val(fallback);
+                if (email_token && email_token.length) {
+                    email_token.val(fallback);
+                }
+                try {
+                    $("#changeEmail").modal("hide");
+                } catch (e) {}
+                applyLocalMailbox(typeof email_changed_message !== "undefined" ? email_changed_message : null);
             });
 
     });
@@ -649,18 +727,27 @@ $(document).ready(function() {
 
 
 
-    $("#show_history").click(function() {
-        $("#search_history").val('');
-        // Pass the cached email history to the rendering function
-        let histories = JSON.parse(localStorage.getItem("histories"));
+    $(document).on("click", "#show_history", function() {
+        $("#search_history").val("");
+        var stored = localStorage.getItem("histories");
+        var histories = [];
+        try {
+            histories = stored ? JSON.parse(stored) : [];
+        } catch (e) {
+            histories = [];
+        }
+        if (!Array.isArray(histories)) {
+            histories = [];
+        }
         convertLocalStorageEmailsToHtmlHistory(histories);
-
-        $('#history').modal('show');
+        $("#history").modal("show");
     });
 
 
     function convertLocalStorageEmailsToHtmlHistory(emailsData, check_search = false) {
-
+        if (!Array.isArray(emailsData)) {
+            emailsData = [];
+        }
 
         if (check_search) {
             if ($("#search_history").val() != "" || $(".all_emails_checkbox ").is(":checked")) {
@@ -669,8 +756,19 @@ $(document).ready(function() {
         }
 
 
-        const getMonthName = item => moment(item.time, 'YYYY-MM-DD hh:mm:ss').format('YYYY-MM-DD');
-        const emailsGroupedByMonth = _.groupBy(_.orderBy(emailsData, 'time', 'asc'), getMonthName);
+        var emailsGroupedByMonth = {};
+        try {
+            if (typeof moment !== "undefined" && typeof _ !== "undefined") {
+                var getMonthName = function(item) {
+                    return moment(item.time, "YYYY-MM-DD hh:mm:ss").format("YYYY-MM-DD");
+                };
+                emailsGroupedByMonth = _.groupBy(_.orderBy(emailsData, "time", "asc"), getMonthName);
+            } else {
+                emailsGroupedByMonth = { today: emailsData };
+            }
+        } catch (e) {
+            emailsGroupedByMonth = { today: emailsData };
+        }
         //console.log(emailsGroupedByMonth);
 
 
@@ -690,7 +788,12 @@ $(document).ready(function() {
                                 </div>
                                 `);
         } else {
-            _.forEach(emailsGroupedByMonth, function(emailsInMonth, monthKey) {
+            var forEachGroup = (typeof _ !== "undefined" && _.forEach) ? _.forEach : function(obj, cb) {
+                Object.keys(obj || {}).forEach(function(key) {
+                    cb(obj[key], key);
+                });
+            };
+            forEachGroup(emailsGroupedByMonth, function(emailsInMonth, monthKey) {
 
                 // Create div element for each day's emails
                 const $mailHistoryDay = $(`
@@ -699,7 +802,7 @@ $(document).ready(function() {
                             <div class="form-check">
                             <input class="form-check-input all_emails_checkbox check_all" id="check${dayIndex}" type="checkbox" />
                             </div>
-                            <p class="mb-0">${moment(monthKey).format('dddd - YYYY/MM/DD')}</p>
+                            <p class="mb-0">${(typeof moment !== "undefined") ? moment(monthKey).format("dddd - YYYY/MM/DD") : monthKey}</p>
                         </div>
                         <div class="mail-history-day-body" id="mail-history-day-body${dayIndex}">
                         </div>
@@ -710,7 +813,10 @@ $(document).ready(function() {
                 $mailHistory.prepend($mailHistoryDay);
 
                 // Generate HTML for each email in the day's group
-                _.forEach(emailsInMonth, function(emailData) {
+                var forEachEmail = (typeof _ !== "undefined" && _.forEach) ? _.forEach : function(arr, cb) {
+                    (arr || []).forEach(cb);
+                };
+                forEachEmail(emailsInMonth, function(emailData) {
 
                     // Create button label based on email status
                     let buttonLabel;
@@ -730,7 +836,7 @@ $(document).ready(function() {
                             <div class="form-check">
                             <input class="form-check-input all_emails_checkbox check${dayIndex}" value="${emailData.email}" type="checkbox" />
                             </div>
-                            <span>${moment(emailData.time).format('hh:mm A')}</span>
+                            <span>${(typeof moment !== "undefined") ? moment(emailData.time).format("hh:mm A") : (emailData.time || "")}</span>
                             <label class="email">${emailData.email}</label>
                             ${buttonLabel}
                         </div>
@@ -746,8 +852,13 @@ $(document).ready(function() {
 
         // Update email count and message
 
-        let histories = JSON.parse(localStorage.getItem("histories")).length;
-        $('#history-count').html(histories);
+        var storedHistories = [];
+        try {
+            storedHistories = JSON.parse(localStorage.getItem("histories")) || [];
+        } catch (e) {
+            storedHistories = [];
+        }
+        $('#history-count').html(Array.isArray(storedHistories) ? storedHistories.length : 0);
         //$('#history-total').html(`(${emailsCount} ${emailsCount === 1 ? 'email' : 'emails'})`);
     }
 
@@ -785,22 +896,29 @@ $(document).ready(function() {
         $('.' + id).prop('checked', this.checked);
     });
 
-    $("#show_qr_code").click(function() {
-        var emailVal = email_token.val();
-        if (emailVal.length == 0) {
-            ////console.log('Please enter a valid email address.');
+    $(document).on("click", "#show_qr_code", function() {
+        var emailVal = email_token.val() || email.val() || "";
+        if (!emailVal) {
             return;
         }
-        $("#qrcode").html('');
-        var qrcode = new QRCode(document.getElementById("qrcode"), {
-            text: BASE_PATH + "go-to-email/" + emailVal,
-            width: 200,
-            height: 200,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-        });
-        $('#qrCode').modal('show');
+        $("#qrcode").html("");
+        try {
+            if (typeof QRCode !== "undefined") {
+                new QRCode(document.getElementById("qrcode"), {
+                    text: BASE_PATH + "go-to-email/" + emailVal,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                $("#qrcode").text(emailVal);
+            }
+        } catch (e) {
+            $("#qrcode").text(emailVal);
+        }
+        $("#qrCode").modal("show");
     });
 
 

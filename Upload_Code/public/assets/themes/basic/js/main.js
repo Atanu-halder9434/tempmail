@@ -61,24 +61,19 @@ if (window.jQuery) {
 
 
 
-$(".mail-select").click(function() {
-    let copyBtn = document.querySelector(".mail-select");
-    let copyIcon = document.querySelector("#copyIcon");
-
-    if (copyBtn) {
-        // Change the icon to a checkmark (or success icon) to indicate copying
-        new ClipboardJS(copyBtn);
-
-        copyIcon.classList.remove("far", "fa-clone");
-        copyIcon.classList.add("fas", "fa-check");
-
-        // After a certain delay (e.g., 2 seconds), change the icon back to the clone icon
-        setTimeout(function () {
-            copyIcon.classList.remove("fas", "fa-check");
-            copyIcon.classList.add("far", "fa-clone");
-        }, 1000); // 2000 milliseconds = 2 seconds
+if (window.jQuery) {
+  $(document).on("click", ".mail-select", function () {
+    var copyIcon = document.querySelector("#copyIcon");
+    if (copyIcon) {
+      copyIcon.classList.remove("far", "fa-clone");
+      copyIcon.classList.add("fas", "fa-check");
+      setTimeout(function () {
+        copyIcon.classList.remove("fas", "fa-check");
+        copyIcon.classList.add("far", "fa-clone");
+      }, 1000);
     }
-});
+  });
+}
 
 // Dropdown
 let dropdown = document.querySelectorAll("[dropdown]");
@@ -256,7 +251,11 @@ function handleFileSelect(e) {
 }
 
 $(function () {
-  $('[data-toggle="tooltip"]').tooltip()
+  try {
+    if ($.fn && $.fn.tooltip) {
+      $('[data-toggle="tooltip"]').tooltip();
+    }
+  } catch (e) {}
 })
 
 

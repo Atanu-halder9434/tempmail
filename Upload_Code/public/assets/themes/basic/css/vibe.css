@@ -314,8 +314,10 @@ a {
 .header .header-wrapper {
     padding: 18px 0 56px;
     position: relative;
-    z-index: 2;
+    z-index: 20;
+    overflow: visible;
     background: transparent;
+    pointer-events: auto;
 }
 
 .header .header-wrapper .header-title,
@@ -416,7 +418,24 @@ a {
     margin: 28px auto 0;
     max-width: 820px;
     position: relative;
-    z-index: 4;
+    z-index: 50;
+    pointer-events: auto;
+}
+
+.tm-actions-bar .mail-action,
+.mail-input-copy,
+.btn-copy {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    position: relative;
+    z-index: 51;
+}
+
+.tm-actions-bar .mail-action:disabled,
+.mail-input-copy:disabled,
+.btn-copy:disabled {
+    opacity: 1 !important;
+    pointer-events: auto !important;
 }
 
 .tm-actions-bar .mail-action,
@@ -663,10 +682,6 @@ a {
     background: rgba(34, 211, 238, 0.16);
     color: #22d3ee;
     border-radius: 10px;
-}
-
-.modal:not(.show) {
-    display: none !important;
 }
 
 .modal {

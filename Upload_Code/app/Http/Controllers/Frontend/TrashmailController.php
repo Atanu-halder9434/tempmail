@@ -197,7 +197,13 @@ class TrashmailController extends Controller
 
 
 
-        if (!in_array($request->domain, $this->trashMailService->getDomains())) {
+        try {
+            $allowedDomains = $this->trashMailService->getDomains();
+        } catch (\Throwable $e) {
+            $allowedDomains = [];
+        }
+
+        if (!empty($allowedDomains) && !in_array($request->domain, $allowedDomains)) {
             return response()->json([
                 'errors' => [
                     'domain' => [
@@ -238,34 +244,45 @@ class TrashmailController extends Controller
 
         $now = Carbon::now();
 
-        if (Cookie::has('email')) {
-            $email =  Cookie::get('email');
-            $trash = TrashMail::where('email', $email)->first();
-            if ($trash) {
-                $trash->update([
-                    'expire_at' => $now,
-                ]);
+        try {
+            if (Cookie::has('email')) {
+                $email = Cookie::get('email');
+                $trash = TrashMail::where('email', $email)->first();
+                if ($trash) {
+                    $trash->update([
+                        'expire_at' => $now,
+                    ]);
+                }
             }
-
-            Cookie::queue(Cookie::forget('email'));
-
-            $email = $this->trashMailService->createEmail($new_email, $request->domain);
-            if ($email == false) {
-                return response()->json(['message' => translate('Something went wrong please try again', 'alerts')], 404);
-            }
-
-            $histories = $this->trashMailService->emailCollections($email);
-
-            $response = [
-                'mailbox' => $email,
-                'email_token' => encrypt_email($email),
-                'messages' => []
-            ];
-
-            return array_merge($response, $histories);
+        } catch (\Throwable $e) {
         }
 
-        return "return";
+        Cookie::queue(Cookie::forget('email'));
+
+        try {
+            $email = $this->trashMailService->createEmail($new_email, $request->domain);
+        } catch (\Throwable $e) {
+            $email = false;
+        }
+
+        if ($email == false) {
+            $email = $new_email;
+            Cookie::queue(Cookie::make('email', $email, 1440));
+        }
+
+        try {
+            $histories = $this->trashMailService->emailCollections($email);
+        } catch (\Throwable $e) {
+            $histories = ['histories' => []];
+        }
+
+        $response = [
+            'mailbox' => $email,
+            'email_token' => encrypt_email($email),
+            'messages' => []
+        ];
+
+        return array_merge($response, $histories);
     }
 
 
@@ -278,7 +295,13 @@ class TrashmailController extends Controller
             'domain' => 'required',
         ]);
 
-        if (!in_array($request->domain, $this->trashMailService->getDomains())) {
+        try {
+            $allowedDomains = $this->trashMailService->getDomains();
+        } catch (\Throwable $e) {
+            $allowedDomains = [];
+        }
+
+        if (!empty($allowedDomains) && !in_array($request->domain, $allowedDomains)) {
             return response()->json([
                 'errors' => [
                     'domain' => [

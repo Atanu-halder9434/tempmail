@@ -127,7 +127,7 @@
     <!-- Flasher Library - Load at the end -->
     <script src="{{ asset('assets/js/vendor/flasher.min.js') }}" defer></script>
     <!-- Main Script - Typically responsible for page interaction -->
-    <script src="{{ asset('assets/themes/basic/js/main.js?v=' . env('SITE_VERSION')) }}" defer></script>
+    <script src="{{ asset('assets/themes/basic/js/main.js?v=' . (env('SITE_VERSION') ?: '2')) }}" defer></script>
     <script>
         document.querySelectorAll("[data-year]").forEach(function (el) {
             el.textContent = new Date().getFullYear() || "2026";
@@ -153,7 +153,7 @@
             flasher_error = "{{ trim(translate('Error')) }}",
             flasher_success = "{{ trim(translate('Success')) }}";
     </script>
-    <script src="{{ asset('assets/themes/basic/js/app.js?v=' . env('SITE_VERSION')) }}" defer></script>
+    <script src="{{ asset('assets/themes/basic/js/app.js?v=' . (env('SITE_VERSION') ?: '2')) }}" defer></script>
     @if (!empty($custom_js ?? null))
         <script>
             {!! $custom_js !!}
