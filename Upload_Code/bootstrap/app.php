@@ -131,9 +131,4 @@ if ($isVercel) {
     }
 }
 
-$parentVendor = dirname(__DIR__, 2) . '/vendor';
-if (is_dir($parentVendor) && !is_dir(__DIR__ . '/../vendor')) {
-    $app->useVendorPath($parentVendor);
-}
-
 return $app;

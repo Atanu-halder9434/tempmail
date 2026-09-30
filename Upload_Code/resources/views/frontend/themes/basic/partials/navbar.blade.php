@@ -1,12 +1,10 @@
 <!-- Start Nav -->
 <nav class="nav">
     <div class="container">
-        <!-- Start Nav Inner -->
         <div class="nav-inner">
-            <!-- Start Logo -->
-            <a href="{{ route('index') }}" class="logo ">
-                <img class="white-logo" src="{{ asset(getSetting('dark_logo')) }}" alt="{{ getSetting('site_name') }}" />
-                <img class="dark-logo" src="{{ asset(getSetting('logo')) }}" alt="{{ getSetting('site_name') }}" />
+            <a href="{{ route('index') }}" class="logo tm-brand">
+                <span class="tm-brand-mark"><i class="fa-solid fa-envelope-open-text"></i></span>
+                <span class="tm-brand-text">TEMPMAIL</span>
             </a>
             <!-- End Logo -->
             <!-- Start Nav Actions SM -->
@@ -86,7 +84,7 @@
                             @endif
 
                             <div class="nav-links">
-                                @foreach ($menus as $menu)
+                                @foreach ($menus ?? [] as $menu)
                                     @if (SubMenus($menu->id)->count() == 0)
                                         <a @if ($menu->is_external) target="_blank" @endif
                                             href="{{ $menu->url }}" class="nav-link">{!! $menu->icon !!}
@@ -117,18 +115,9 @@
                                 </a>
                             @endauth
                             @guest
-                                @if (getSetting('enable_registration'))
-                                    <a class="btn btn-secondary btn-md" href="{{ route('register') }}">
-                                        {{ translate('Register', 'general') }}
-                                    </a>
-                                    <a class="btn btn-outline-light btn-md" href="{{ route('login') }}">
-                                        {{ translate('Login', 'general') }}
-                                    </a>
-                                @else
-                                    <a class="btn btn-secondary btn-md" href="{{ route('login') }}">
-                                        {{ translate('Login', 'general') }}
-                                    </a>
-                                @endif
+                                <a class="btn tm-premium-btn btn-md" href="{{ route('login') }}">
+                                    Premium
+                                </a>
                             @endguest
                         </div>
                     </div>

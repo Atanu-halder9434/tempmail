@@ -4,8 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 Route::namespace('Frontend')->middleware('maintenance')->group(function () {
-    Auth::routes(['verify' => true]);
-
     // Authentication Routes
     Route::namespace('Auth')->middleware(['mcamara', 'checkBan'])->prefix(LaravelLocalization::setLocale())->group(function () {
         Route::middleware(['guest'])->group(function () {

@@ -15,11 +15,6 @@ class RedirectIfNotInstalled
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (env('SYSTEM_INSTALLED') != "1") {
-            // Redirect to the installation route
-            return redirect()->route('install.index'); // Make sure this route exists in your application
-        }
-
         return $next($request);
     }
 }

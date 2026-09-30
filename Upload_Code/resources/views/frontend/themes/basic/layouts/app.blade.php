@@ -48,7 +48,7 @@
 
     @include('partials.plugins')
 
-    @if (!empty($custom_css))
+    @if (!empty($custom_css ?? null))
         <style>
             {!! $custom_css !!}
         </style>
@@ -126,7 +126,7 @@
             flasher_success = "{{ trim(translate('Success')) }}";
     </script>
     <script src="{{ asset('assets/themes/basic/js/app.js?v=' . env('SITE_VERSION')) }}" defer></script>
-    @if (!empty($custom_js))
+    @if (!empty($custom_js ?? null))
         <script>
             {!! $custom_js !!}
         </script>

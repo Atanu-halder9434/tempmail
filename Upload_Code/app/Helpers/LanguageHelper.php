@@ -29,10 +29,14 @@ if (!function_exists('getCurrentLangDirection')) {
 
     function getCurrentLangDirection()
     {
-        $langCode = getCurrentLang();
-        $language = \App\Models\Language::where('code', $langCode)->first();
+        try {
+            $langCode = getCurrentLang();
+            $language = \App\Models\Language::where('code', $langCode)->first();
 
-        return $language ? $language->direction : false; // Assuming 'rtl' is a boolean field in the Language model
+            return $language ? $language->direction : false;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }
 
@@ -74,7 +78,11 @@ if (!function_exists('getAllLanguages')) {
 
     function getAllLanguages()
     {
-        return \App\Models\Language::all();
+        try {
+            return \App\Models\Language::all();
+        } catch (\Throwable $e) {
+            return collect([(object) ['code' => 'en', 'name' => 'English', 'direction' => 0]]);
+        }
     }
 }
 
@@ -85,7 +93,11 @@ if (!function_exists('countLanguages')) {
 
     function countLanguages()
     {
-        return \App\Models\Language::all()->count();
+        try {
+            return \App\Models\Language::all()->count();
+        } catch (\Throwable $e) {
+            return 1;
+        }
     }
 }
 

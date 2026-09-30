@@ -15,10 +15,38 @@ use Artesaos\SEOTools\Facades\OpenGraph;
 if (!function_exists('getSetting')) {
     function getSetting($key, $default = null)
     {
-        return Cache::remember('setting_' . $key, 60, function () use ($key, $default) {
-            $setting = \App\Models\Setting::where('key', $key)->first();
-            return $setting ? $setting->value : $default;
-        });
+        $fallbacks = [
+            'site_name' => 'Temp Mail',
+            'favicon' => 'assets/img/favicon.ico',
+            'logo' => 'assets/themes/basic/img/logo.png',
+            'dark_logo' => 'assets/themes/basic/img/dark_logo.png',
+            'enable_preloader' => 0,
+            'enable_cookie' => 0,
+            'enable_registration' => 0,
+            'enable_blog' => 0,
+            'fetch_messages' => 8,
+            'email_length' => 8,
+            'email_lifetime' => 10,
+            'email_lifetime_type' => 1,
+            'time_unit' => 'minute',
+            'fake_emails' => 0,
+            'fake_messages' => 0,
+            'default_language' => 'en',
+            'hide_default_lang' => 1,
+        ];
+
+        if ($default === null && array_key_exists($key, $fallbacks)) {
+            $default = $fallbacks[$key];
+        }
+
+        try {
+            return Cache::remember('setting_' . $key, 60, function () use ($key, $default) {
+                $setting = \App\Models\Setting::where('key', $key)->first();
+                return $setting ? $setting->value : $default;
+            });
+        } catch (\Throwable $e) {
+            return $default;
+        }
     }
 }
 
@@ -122,22 +150,34 @@ if (!function_exists('updateEnvFile')) {
 if (!function_exists('isPluginEnabled')) {
     function isPluginEnabled($name)
     {
-        return App\Models\Plugin::where('unique_name', $name)->value('status') ?? false;
+        try {
+            return App\Models\Plugin::where('unique_name', $name)->value('status') ?? false;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }
 
 function plugin($name)
 {
-    return App\Models\Plugin::where('status', 1)->where('unique_name', $name)->value('code');
+    try {
+        return App\Models\Plugin::where('status', 1)->where('unique_name', $name)->value('code');
+    } catch (\Throwable $e) {
+        return null;
+    }
 }
 
 
 function ad($block)
 {
-    if (!canUseFeature('ads')) {
+    try {
+        if (!canUseFeature('ads')) {
+            return false;
+        }
+        return App\Models\Ad::where('status', '1')->where('shortcode', $block)->value('code') ?? false;
+    } catch (\Throwable $e) {
         return false;
     }
-    return App\Models\Ad::where('status', '1')->where('shortcode', $block)->value('code') ?? false;
 }
 
 
@@ -260,10 +300,12 @@ if (!function_exists('MyLog')) {
 if (!function_exists('getSections')) {
     function getSections()
     {
-        $sections =  App\Models\Section::where('lang', getCurrentLang())->where('status', 1)
-            ->orderBy('position')->get();
-
-        return $sections;
+        try {
+            return App\Models\Section::where('lang', getCurrentLang())->where('status', 1)
+                ->orderBy('position')->get();
+        } catch (\Throwable $e) {
+            return collect();
+        }
     }
 }
 
@@ -520,10 +562,28 @@ function userAuth()
 
 function setMetaTags($title = null, $description = null, $keyword = null, $image = null, $type = 'article', $useSeparator = true)
 {
-    // Fetch SEO details, using a single query with a fallback to the default language
-    $seo = App\Models\Seo::whereIn('lang', [getCurrentLang(), getSetting('default_language')])
-        ->orderByRaw("FIELD(lang, ?, ?)", [getCurrentLang(), getSetting('default_language')])
-        ->first();
+    $seo = null;
+    try {
+        $seo = App\Models\Seo::whereIn('lang', [getCurrentLang(), getSetting('default_language')])
+            ->orderByRaw("FIELD(lang, ?, ?)", [getCurrentLang(), getSetting('default_language')])
+            ->first();
+    } catch (\Throwable $e) {
+        $seo = (object) [
+            'title' => 'Temp Mail',
+            'description' => 'Temporary disposable email address',
+            'keyword' => 'temp mail, disposable email',
+            'image' => null,
+        ];
+    }
+
+    if (!$seo) {
+        $seo = (object) [
+            'title' => 'Temp Mail',
+            'description' => 'Temporary disposable email address',
+            'keyword' => 'temp mail, disposable email',
+            'image' => null,
+        ];
+    }
 
     // Use null coalescing to set values
     $title = $title ?? $seo->title;
@@ -637,7 +697,11 @@ function replace_shortcodes($content, $short_codes)
 function SubMenus($parent)
 {
     //$menus = Cache::rememberForever('sub_menus_' . getLang(), function () use ($parent) {
-    return \App\Models\Menu::where('parent', $parent)->orderBy('position', 'ASC')->get();
+    try {
+        return \App\Models\Menu::where('parent', $parent)->orderBy('position', 'ASC')->get();
+    } catch (\Throwable $e) {
+        return collect();
+    }
     //});
 
     //return $menus;

@@ -1,4 +1,4 @@
-<section class="section pt-2">
+<section class="section pt-0 tm-inbox-section">
     <div class="container">
         <div class="section-inner">
 
@@ -15,29 +15,19 @@
                 @endif
                 <div class="mail-content" data-aos="fade-up">
                     <div class="mailbox empty">
-                        <!-- Start Mailbox Header -->
                         <div class="mailbox-header">
-                            <!-- Start Mailbox Header Item -->
                             <div class="mailbox-header-item">
-                                <p>{{ translate('Sender', 'general') }}</p>
+                                <p>SENDER</p>
                             </div>
-                            <!-- End Mailbox Header Item -->
-                            <!-- Start Mailbox Header Item -->
                             <div class="mailbox-header-item">
-                                <p>{{ translate('Subject', 'general') }}</p>
+                                <p>SUBJECT</p>
                             </div>
-                            <!-- End Mailbox Header Item -->
-                            <!-- Start Mailbox Header Item -->
                             <div class="mailbox-header-item text-center">
-                                <p>{{ translate('Time', 'general') }}</p>
+                                <p>VIEW</p>
                             </div>
-                            <!-- End Mailbox Header Item -->
                         </div>
-                        <!-- End Mailbox Header -->
-                        <!-- Start Mailbox Body -->
                         <div class="mailbox-body">
                             <div class="empty">
-                                <!-- Start Empty Icon -->
                                 <div class="empty-icon">
                                     <svg width="92" height="94" viewBox="0 0 92 87" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
@@ -66,15 +56,12 @@
                                             stroke-linejoin="round"></path>
                                     </svg>
                                 </div>
-                                <!-- End Empty Icon -->
-                                <h2 class="mt-3 mb-2">{{ translate('Your inbox is empty', 'general') }}</h2>
-                                <p class="text-muted mb-0">{{ translate('Waiting for incoming emails', 'general') }}
-                                </p>
+                                <h2 class="mt-3 mb-2">Your inbox is empty</h2>
+                                <p class="text-muted mb-0">Waiting for incoming emails</p>
                             </div>
                             <div id="mailbox">
                             </div>
                         </div>
-                        <!-- End Mailbox Body -->
                     </div>
                     @if ($ad = ad('mailbox_bottom'))
                         <div class="ad ad-h mx-auto mt-3">
@@ -91,4 +78,3 @@
         </div>
     </div>
 </section>
-<!-- End Section -->

@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
 
         try {
 
-            if (env('SYSTEM_INSTALLED') == 1) {
+            if (true) {
 
 
                 Event::listen(
@@ -83,42 +83,46 @@ class AppServiceProvider extends ServiceProvider
 
 
                 view()->composer($currentTheme . 'sections.change', function ($view) {
-
-                    $free_domains = Domain::where('type', 0)->where('status', 1)->pluck('domain')->toArray();
+                    $free_domains = [];
                     $premium_domains = [];
                     $custom_domains = [];
                     $can_use_premium_domains = 0;
 
+                    try {
+                        $free_domains = Domain::where('type', 0)->where('status', 1)->pluck('domain')->toArray();
 
-                    if (canUseFeature('premium_domains')) {
-                        $premium_domains = Domain::where('type', 1)->where('status', 1)->pluck('domain')->toArray();
-                        $can_use_premium_domains = 1;
-                    } else {
-                        $domains = Domain::where('type', 1)->where('status', 1)->pluck('domain')->toArray();
-                        $premium_domains = array_map(function ($domain) {
-                            return obfuscateDomain($domain);
-                        }, $domains);
+                        if (canUseFeature('premium_domains')) {
+                            $premium_domains = Domain::where('type', 1)->where('status', 1)->pluck('domain')->toArray();
+                            $can_use_premium_domains = 1;
+                        } else {
+                            $domains = Domain::where('type', 1)->where('status', 1)->pluck('domain')->toArray();
+                            $premium_domains = array_map(function ($domain) {
+                                return obfuscateDomain($domain);
+                            }, $domains);
+                        }
+
+                        if (canUseFeature('domains', false) && auth()->check()) {
+                            $user = Auth::user();
+                            $custom_domains = Domain::where('user_id', $user->id)->where('status', 1)->pluck('domain')->toArray();
+                        }
+                    } catch (\Throwable $e) {
                     }
-
-                    if (canUseFeature('domains', false) && auth()->check()) {
-                        $user = Auth::user();
-                        $custom_domains = Domain::where('user_id', $user->id)->where('status', 1)->pluck('domain')->toArray();
-                    }
-
 
                     $view->with(compact('free_domains', 'premium_domains', 'custom_domains', 'can_use_premium_domains'));
                 });
 
 
                 view()->composer($currentTheme . 'sections.mail', function ($view) {
+                    $emails_count = getSetting('fake_emails') ?: 0;
+                    $messages_count = getSetting('fake_messages') ?: 0;
 
-                    $emails =  TrashMail::withTrashed()->count();
-
-                    $emails_count = $emails + getSetting('fake_emails');
-
-                    $messages = Statistic::where("key", "messages")->count();
-
-                    $messages_count = $messages + getSetting('fake_messages');
+                    try {
+                        $emails = TrashMail::withTrashed()->count();
+                        $emails_count = $emails + getSetting('fake_emails');
+                        $messages = Statistic::where("key", "messages")->count();
+                        $messages_count = $messages + getSetting('fake_messages');
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("emails_created", number_format($emails_count, 0, '.', ','))
                         ->with("messages_created", number_format($messages_count, 0, '.', ','));
@@ -126,8 +130,11 @@ class AppServiceProvider extends ServiceProvider
 
 
                 view()->composer($currentTheme . 'partials.navbar', function ($view) {
-
-                    $menus = Menu::where("lang", getCurrentLang())->where('type', 0)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    $menus = collect();
+                    try {
+                        $menus = Menu::where("lang", getCurrentLang())->where('type', 0)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("menus", $menus);
                 });
@@ -136,57 +143,78 @@ class AppServiceProvider extends ServiceProvider
 
 
                 view()->composer([$currentTheme . 'layouts.app', 'frontend.user.layouts.*'], function ($view) {
+                    $custom_css = '';
+                    $custom_js = '';
+                    try {
+                        $theme = Theme::where('status', '1')
+                            ->select('custom_css', 'custom_js')
+                            ->first();
 
-                    $theme = Theme::where('status', '1')
-                        ->select('custom_css', 'custom_js')
-                        ->first();
-
-                    $custom_css = $theme->custom_css;
-                    $custom_js = $theme->custom_js;
+                        if ($theme) {
+                            $custom_css = $theme->custom_css;
+                            $custom_js = $theme->custom_js;
+                        }
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("custom_css", $custom_css)->with("custom_js", $custom_js);
                 });
 
 
                 view()->composer($currentTheme . 'partials.footer', function ($view) {
-
-                    $menus = Menu::where("lang", getCurrentLang())->where('type', 1)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    $menus = collect();
+                    try {
+                        $menus = Menu::where("lang", getCurrentLang())->where('type', 1)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("menus", $menus);
                 });
 
 
                 view()->composer($currentTheme . 'sections.features', function ($view) {
-
-                    $features = Feature::where("lang", getCurrentLang())->get();
+                    $features = collect();
+                    try {
+                        $features = Feature::where("lang", getCurrentLang())->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("features", $features);
                 });
 
 
                 view()->composer($currentTheme . 'sections.faqs', function ($view) {
-
-
-                    $faqs = Faq::where("lang", getCurrentLang())->get();
+                    $faqs = collect();
+                    try {
+                        $faqs = Faq::where("lang", getCurrentLang())->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("faqs", $faqs);
                 });
 
 
                 view()->composer($currentTheme . 'sections.posts', function ($view) {
-
+                    $posts = collect();
+                    try {
                     $limit = getSetting('total_popular_posts_home');
                     $posts = BlogPost::where("lang", getCurrentLang())
                         ->where('status', 1)->orderBy(getSetting('popular_post_order_by'), 'desc')->limit($limit)->get();
+                    } catch (\Throwable $e) {
+                    }
                     $view->with("posts", $posts);
                 });
 
 
                 view()->composer($currentTheme . 'blog.sidebar', function ($view) {
-
+                    $posts = collect();
+                    $categories = collect();
+                    try {
                     $posts =  BlogPost::popular()->get();
 
                     $categories = BlogCategory::where("lang", getCurrentLang())->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("popular_posts", $posts)->with("all_categories", $categories);
                 });
@@ -196,8 +224,11 @@ class AppServiceProvider extends ServiceProvider
                 // User panel
 
                 view()->composer('frontend.user.partials.sidebar', function ($view) {
-
-                    $menus = Menu::where("lang", getCurrentLang())->where('type', 2)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    $menus = collect();
+                    try {
+                        $menus = Menu::where("lang", getCurrentLang())->where('type', 2)->where('parent', 0)->orderBy('position', 'ASC')->get();
+                    } catch (\Throwable $e) {
+                    }
 
                     $view->with("menus", $menus);
                 });

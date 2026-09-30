@@ -98,32 +98,29 @@ function Upgrade_btn($feature)
 
 function canUseFeature($feature, $check = true)
 {
-    if (Auth::user()) {
-        $user = Auth::user();
-        return $user->subscription('main')->canUseFeature($feature, $check);
-
-
-        /*
-        if ($user->subscriptions->count() != 0 && $user->subscription('main')->isActive()) {
-            return $user->subscription('main')->canUseFeature($feature);
+    try {
+        if (Auth::user()) {
+            $user = Auth::user();
+            return $user->subscription('main')->canUseFeature($feature, $check);
         }
-        */
-    }
 
-    $guest_plan = Plan::where('tag', 'guest')->first();
+        $guest_plan = Plan::where('tag', 'guest')->first();
+        if (!$guest_plan) {
+            return false;
+        }
 
-    $PlanFeature = $guest_plan->getFeatureByTag($feature)->value;
+        $PlanFeature = $guest_plan->getFeatureByTag($feature)->value;
 
+        if ($PlanFeature == null || $PlanFeature === false || $PlanFeature == 'false') {
+            return false;
+        }
 
-    if ($PlanFeature == null || $PlanFeature === false || $PlanFeature == 'false') {
+        if ($PlanFeature > 0 || $PlanFeature == true) {
+            return true;
+        }
+    } catch (\Throwable $e) {
         return false;
     }
-
-    if ($PlanFeature > 0 || $PlanFeature == true) {
-        return true;
-    }
-
-
 
     return false;
 }
@@ -148,15 +145,22 @@ function getFeatureValue($feature, $true_to_text = null)
         }
     }
 
-    $guest_plan = Plan::where('tag', 'guest')->first();
+    try {
+        $guest_plan = Plan::where('tag', 'guest')->first();
+        if (!$guest_plan) {
+            return $feature === 'history' ? 10 : 0;
+        }
 
-    $PlanFeature = $guest_plan->getFeatureByTag($feature)->value;
+        $PlanFeature = $guest_plan->getFeatureByTag($feature)->value;
 
-    if ($PlanFeature == null) {
-        return 0;
+        if ($PlanFeature == null) {
+            return 0;
+        }
+
+        return  $PlanFeature;
+    } catch (\Throwable $e) {
+        return $feature === 'history' ? 10 : 0;
     }
-
-    return  $PlanFeature;
 
     // if ($PlanFeature->value > 0 || $PlanFeature->value == true) {
     //     if ($true_to_text) {

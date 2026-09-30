@@ -11,7 +11,11 @@ class HomeController extends Controller
 
     public function index()
     {
-        setMetaTags();
+        try {
+            setMetaTags();
+        } catch (\Throwable $e) {
+        }
+
         return view()->theme('index');
     }
 

@@ -22,13 +22,14 @@
         <div class="container">
             <div class="row row-cols-1 row-cols-sm-2 align-items-center g-4">
                 <div class="col d-flex justify-content-center justify-content-sm-start">
-                    <a href="{{ route('index') }}" class="logo">
-                        <img src="{{ asset(getSetting('dark_logo')) }}" alt="{{ getSetting('site_name') }}" />
+                    <a href="{{ route('index') }}" class="logo tm-brand">
+                        <span class="tm-brand-mark"><i class="fa-solid fa-envelope-open-text"></i></span>
+                        <span class="tm-brand-text">TEMPMAIL</span>
                     </a>
                 </div>
                 <div class="col d-flex justify-content-center justify-content-sm-end">
                     <div class="footer-links">
-                        @foreach ($menus as $menu)
+                        @foreach ($menus ?? [] as $menu)
                             <a @if ($menu->is_external) target="_blank" @endif
                                 href="{{ $menu->url }}">{!! $menu->icon !!}
                                 {{ $menu->name }}</a>

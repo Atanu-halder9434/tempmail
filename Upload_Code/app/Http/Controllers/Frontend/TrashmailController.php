@@ -31,6 +31,18 @@ class TrashmailController extends Controller
         $this->trashMailService = $trashMailService;
     }
 
+    protected function demoMailbox()
+    {
+        $email = Cookie::get('email');
+        if (!$email) {
+            $user = substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6) . rand(10, 99);
+            $email = $user . '@tempmail.org';
+            Cookie::queue(Cookie::make('email', $email, 1440));
+        }
+
+        return $email;
+    }
+
 
 
 
@@ -63,28 +75,41 @@ class TrashmailController extends Controller
 
 
         if ($recaptcha) {
-            if (Cookie::has('email')) {
-                $email = Cookie::get('email');
-                $histories = $this->trashMailService->emailCollections($email);
-            } else {
-                $email = $this->trashMailService->createEmail();
-                $histories = $this->trashMailService->emailCollections($email);
+            try {
+                if (Cookie::has('email')) {
+                    $email = Cookie::get('email');
+                    $histories = $this->trashMailService->emailCollections($email);
+                } else {
+                    $email = $this->trashMailService->createEmail();
+                    $histories = $this->trashMailService->emailCollections($email);
+                }
+
+                if ($email == false) {
+                    $email = $this->demoMailbox();
+                    $histories = ['histories' => []];
+                }
+
+                $response = $this->trashMailService->allMessages($email);
+
+                if (!is_array($response) || ($response['status'] ?? true) == false) {
+                    return [
+                        'mailbox' => $email,
+                        'email_token' => encrypt_email($email),
+                        'messages' => [],
+                        'histories' => $histories['histories'] ?? [],
+                    ];
+                }
+
+                return array_merge($response, $histories);
+            } catch (\Throwable $e) {
+                $email = $this->demoMailbox();
+                return [
+                    'mailbox' => $email,
+                    'email_token' => encrypt_email($email),
+                    'messages' => [],
+                    'histories' => [],
+                ];
             }
-
-            if ($email == false) {
-                return response()->json(['message' => translate('Something went wrong please try again', 'alerts')], 404);
-            }
-
-
-
-
-            $response = $this->trashMailService->allMessages($email);
-
-            if ($response['status'] == false) {
-                return response()->json(['message' => translate($response['mailbox'], 'alerts')], 404);
-            }
-
-            return array_merge($response, $histories);
         } else {
             return response()->json(['message' => translate('Something went wrong please try again', 'alerts')], 404);
         }
@@ -123,35 +148,41 @@ class TrashmailController extends Controller
 
         //dd($now);
 
-        if (Cookie::has('email')) {
-
-            $email =  Cookie::get('email');
-            $trash = TrashMail::where('email', $email)->first();
-            if ($trash) {
-                $trash->update([
-                    'expire_at' => $now,
-                ]);
+        try {
+            if (Cookie::has('email')) {
+                $email = Cookie::get('email');
+                $trash = TrashMail::where('email', $email)->first();
+                if ($trash) {
+                    $trash->update([
+                        'expire_at' => $now,
+                    ]);
+                }
             }
-
-            Cookie::queue(Cookie::forget('email'));
-
-            $email = $this->trashMailService->createEmail();
-            $histories = $this->trashMailService->emailCollections($email);
-
-            if ($email == false) {
-                return response()->json(['message' => translate('Something went wrong please try again', 'alerts')], 404);
-            }
-
-            $response = [
-                'mailbox' => $email,
-                'email_token' => encrypt_email($email),
-                'messages' => []
-            ];
-
-            return array_merge($response, $histories);
+        } catch (\Throwable $e) {
         }
 
-        return response()->json(['message' => translate('Something went wrong please try again', 'alerts')], 404);
+        Cookie::queue(Cookie::forget('email'));
+
+        try {
+            $email = $this->trashMailService->createEmail();
+            $histories = $this->trashMailService->emailCollections($email);
+        } catch (\Throwable $e) {
+            $email = false;
+            $histories = ['histories' => []];
+        }
+
+        if ($email == false) {
+            $email = $this->demoMailbox();
+            $histories = ['histories' => []];
+        }
+
+        $response = [
+            'mailbox' => $email,
+            'email_token' => encrypt_email($email),
+            'messages' => []
+        ];
+
+        return array_merge($response, $histories);
     }
 
 
