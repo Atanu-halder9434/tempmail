@@ -710,6 +710,36 @@ function SubMenus($parent)
 
 
 
+if (!function_exists('currentMailbox')) {
+    function currentMailbox()
+    {
+        try {
+            $email = \Illuminate\Support\Facades\Cookie::get('email');
+            if (!empty($email) && str_contains($email, '@')) {
+                return $email;
+            }
+
+            try {
+                $created = app(\App\Services\TrashMailService::class)->createEmail();
+                if (!empty($created) && $created !== false) {
+                    return $created;
+                }
+            } catch (\Throwable $e) {
+            }
+
+            $user = substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6) . rand(10, 99);
+            $email = $user . '@tempmail.org';
+            \Illuminate\Support\Facades\Cookie::queue(
+                \Illuminate\Support\Facades\Cookie::make('email', $email, 1440)
+            );
+
+            return $email;
+        } catch (\Throwable $e) {
+            return 'guest' . rand(1000, 9999) . '@tempmail.org';
+        }
+    }
+}
+
 function encrypt_email($email)
 {
     $key = config('app.key'); // Use Laravel's app key

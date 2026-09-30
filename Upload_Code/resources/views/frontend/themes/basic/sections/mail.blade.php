@@ -11,10 +11,10 @@
                 <h1 class="tm-address-title">Your Temporary Email Address</h1>
                 <div class="mail-select" data-clipboard-target="#mainEmail">
                     <div class="mail-input">
-                        <input id="mainEmail" type="text" value="{{ translate('landing') }}" readonly
+                        <input id="mainEmail" type="text" value="{{ $current_mailbox ?? translate('landing') }}" readonly
                             aria-label="{{ translate('landing') }}" />
-                        <input id="email_token" hidden value="" />
-                        <button class="mail-input-copy btn btn-secondary disable-button btn-copy" disabled
+                        <input id="email_token" hidden value="{{ $current_mailbox_token ?? '' }}" />
+                        <button class="mail-input-copy btn btn-secondary disable-button btn-copy"
                             data-clipboard-target="#mainEmail" aria-label="Copy email address">
                             <i class="fa-solid fa-copy" id="copyIcon"></i>
                             <svg class="tm-copy-svg" id="copySvg" viewBox="0 0 24 24" aria-hidden="true">
@@ -41,7 +41,7 @@
             Forget about spam, advertising mailings, hacking and attacking robots. Keep your real mailbox clean and secure. Temp Mail provides temporary, secure, anonymous, free, disposable email address.
         </p>
         <div class="tm-actions-bar">
-            <button class="mail-action btn btn-light btn-md disable-button btn-copy" disabled
+            <button class="mail-action btn btn-light btn-md disable-button btn-copy"
                 data-clipboard-target="#mainEmail" aria-label="{{ translate('Copy') }}">
                 <i class="far fa-clone"></i> <span class="mail-action-text">Copy</span>
             </button>
@@ -49,20 +49,20 @@
                 aria-label="{{ translate('Refresh') }}">
                 <i class="fas fa-redo-alt"></i> <span class="mail-action-text">{{ translate('Refresh') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md disable-button" data-bs-toggle="modal"
+            <button class="mail-action btn btn-light btn-md disable-button" data-bs-toggle="modal"
                 data-bs-target="#changeEmail" id="change_email_btn" aria-label="{{ translate('Change') }}">
                 <i class="fa-solid fa-pen-to-square"></i> <span
                     class="mail-action-text">{{ translate('Change') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md kill request-button disable-button"
+            <button class="mail-action btn btn-light btn-md kill request-button disable-button"
                 id='delete' aria-label="{{ translate('Delete') }}">
                 <i class="fa fa-times"></i> <span class="mail-action-text">{{ translate('Delete') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md disable-button" id="show_qr_code"
+            <button class="mail-action btn btn-light btn-md disable-button" id="show_qr_code"
                 aria-label="{{ translate('QR Code') }}">
                 <i class="fa-solid fa-qrcode"></i> <span class="mail-action-text">{{ translate('QR Code') }}</span>
             </button>
-            <button disabled class="mail-action btn btn-light btn-md disable-button" id="show_history"
+            <button class="mail-action btn btn-light btn-md disable-button" id="show_history"
                 aria-label="{{ translate('History') }}">
                 <i class="fa-solid fa-clock-rotate-left"></i> <span class="mail-action-text">{{ translate('History') }}</span>
             </button>

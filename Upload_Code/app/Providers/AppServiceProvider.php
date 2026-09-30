@@ -124,8 +124,17 @@ class AppServiceProvider extends ServiceProvider
                     } catch (\Throwable $e) {
                     }
 
+                    $mailbox = currentMailbox();
+                    $mailbox_token = '';
+                    try {
+                        $mailbox_token = encrypt_email($mailbox);
+                    } catch (\Throwable $e) {
+                    }
+
                     $view->with("emails_created", number_format($emails_count, 0, '.', ','))
-                        ->with("messages_created", number_format($messages_count, 0, '.', ','));
+                        ->with("messages_created", number_format($messages_count, 0, '.', ','))
+                        ->with('current_mailbox', $mailbox)
+                        ->with('current_mailbox_token', $mailbox_token);
                 });
 
 

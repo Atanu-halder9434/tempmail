@@ -157,7 +157,33 @@ $(document).ready(function() {
 
 
 
+    function looksLikeEmail(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value || "");
+    }
+
+    function makeLocalMailbox() {
+        var chars = "abcdefghijklmnopqrstuvwxyz";
+        var name = "";
+        for (var i = 0; i < 8; i++) {
+            name += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        name += Math.floor(10 + Math.random() * 89);
+        return name + "@tempmail.org";
+    }
+
+    function ensureMailboxVisible() {
+        var current = email.val();
+        if (!looksLikeEmail(current) && !looksLikeEmail(current && current.replace(/\.*$/, ""))) {
+            var localMail = makeLocalMailbox();
+            email.val(localMail);
+            setButtonState();
+        }
+    }
+
     function landing_email(pass = false) {
+        if (looksLikeEmail(email.val()) && !pass) {
+            return;
+        }
 
         if (email.val().length == 0 || email.val() == landing || pass) {
             setButtonState(true);
@@ -361,12 +387,7 @@ $(document).ready(function() {
                     console.log("Axios request was cancelled by user");
                 } else {
                     clearInterval(window.myLanding);
-                    var message = (error && error.response && error.response.data && error.response.data.message)
-                        ? error.response.data.message
-                        : null;
-                    if (message) {
-                        email.val(message);
-                    }
+                    ensureMailboxVisible();
                     window.check_is_runing = true;
                     setButtonState();
                 }
@@ -842,6 +863,8 @@ $(document).ready(function() {
 
     if (mailbox_email) {
         try {
+            ensureMailboxVisible();
+            setButtonState();
             var pollMs = parseInt(fetch_time, 10);
             if (!pollMs || pollMs < 5) {
                 pollMs = 8;
@@ -849,8 +872,10 @@ $(document).ready(function() {
             setInterval(check_messgaes, 1000 * pollMs);
             window.set_recaptch = setInterval(recaptcha_works, 1000);
             recaptcha_works();
+            setTimeout(ensureMailboxVisible, 2500);
         } catch (error) {
             window.check_recaptcha = true;
+            ensureMailboxVisible();
             messages();
         }
     }
