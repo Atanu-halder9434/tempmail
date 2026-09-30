@@ -23,8 +23,7 @@
             <div class="row row-cols-1 row-cols-sm-2 align-items-center g-4">
                 <div class="col d-flex justify-content-center justify-content-sm-start">
                     <a href="{{ route('index') }}" class="logo tm-brand">
-                        <span class="tm-brand-mark"><i class="fa-solid fa-envelope-open-text"></i></span>
-                        <span class="tm-brand-text">TEMPMAIL</span>
+                        <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
                     </a>
                 </div>
                 <div class="col d-flex justify-content-center justify-content-sm-end">

@@ -236,6 +236,15 @@ a {
     text-decoration: none !important;
 }
 
+.tm-brand-logo {
+    height: 42px;
+    width: auto;
+    max-width: 240px;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(124, 92, 255, 0.35));
+}
+
 .tm-brand-mark {
     width: 42px;
     height: 42px;

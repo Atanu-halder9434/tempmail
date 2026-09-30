@@ -10,8 +10,9 @@
     {!! SEOMeta::generate(true) !!}
     {!! OpenGraph::generate(true) !!}
     {!! Twitter::generate(true) !!}
-    <link rel="icon" type="image/png" href="{{ asset(getSetting('favicon')) }}" />
-    <link rel="apple-touch-icon" href="{{ asset(getSetting('favicon')) }}" />
+    <link rel="icon" type="image/png" href="{{ asset('assets/themes/basic/img/favicon.png') }}" />
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('assets/themes/basic/img/apple-touch-icon.png') }}" />
     <!-- Main Stylesheet (Critical for Layout) - Always Load -->
     <link rel="stylesheet" href="{{ asset('assets/css/vendor/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/themes/basic/css/style.css?v=' . env('SITE_VERSION')) }}" />

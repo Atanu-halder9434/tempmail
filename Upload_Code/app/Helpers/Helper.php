@@ -17,7 +17,7 @@ if (!function_exists('getSetting')) {
     {
         $fallbacks = [
             'site_name' => 'Temp Mail',
-            'favicon' => 'assets/img/favicon.ico',
+            'favicon' => 'assets/themes/basic/img/favicon.png',
             'logo' => 'assets/themes/basic/img/logo.png',
             'dark_logo' => 'assets/themes/basic/img/dark_logo.png',
             'enable_preloader' => 0,

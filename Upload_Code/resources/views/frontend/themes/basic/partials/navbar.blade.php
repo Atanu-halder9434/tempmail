@@ -8,8 +8,7 @@
     <div class="container">
         <div class="nav-inner">
             <a href="{{ route('index') }}" class="logo tm-brand">
-                <span class="tm-brand-mark"><i class="fa-solid fa-envelope-open-text"></i></span>
-                <span class="tm-brand-text">TEMPMAIL</span>
+                <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
             </a>
             <!-- End Logo -->
             <!-- Start Nav Actions SM -->
