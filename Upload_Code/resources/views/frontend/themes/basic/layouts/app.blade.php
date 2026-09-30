@@ -68,6 +68,9 @@
     @yield('header')
     @yield('content')
     @include('frontend.themes.basic.partials.footer')
+    @include('frontend.themes.basic.sections.qrcode')
+    @include('frontend.themes.basic.sections.change')
+    @include('frontend.themes.basic.sections.history')
 
 
     @if ($ad = ad('sticky_ad'))

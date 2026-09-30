@@ -66,10 +66,6 @@
     </div>
 </div>
 
-@include('frontend.themes.basic.sections.qrcode')
-@include('frontend.themes.basic.sections.change')
-@include('frontend.themes.basic.sections.history')
-
 @if (isPluginEnabled('recaptcha_invisible'))
     <div id='recaptcha' class="g-recaptcha" data-tabindex="100" data-sitekey="{{ env('ROCAPTCHA_SITEKEY_INVISIBLE') }}"
         data-callback="myCallback" data-size="invisible">
