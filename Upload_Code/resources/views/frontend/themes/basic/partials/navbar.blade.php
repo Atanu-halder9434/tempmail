@@ -1,3 +1,8 @@
+<div class="tm-privacy-banner">
+    <div class="container">
+        <p class="tm-privacy-banner-text mb-0">USE TEMP MAIL AND SAVE YOUR PRIVACY OR MAKE ANONYMOUS</p>
+    </div>
+</div>
 <!-- Start Nav -->
 <nav class="nav">
     <div class="container">

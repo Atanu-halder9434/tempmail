@@ -2,15 +2,20 @@
     <div class="row justify-content-between">
         <div class="col-auto">
             <p class="mb-0">
-                {!! replacePlaceholders(translate('copyright', 'general'), [
-                    'copyright_year' => '<span data-year></span>',
-                    'site_name' => getSetting('site_name'),
-                ]) !!}</p>
+                &copy; <span data-year></span>
+                <span class="tm-copy-sep">|</span>
+                Version {{ env('SITE_VERSION', '2.5') }}
+                <span class="tm-copy-sep">|</span>
+                <a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a>
+            </p>
         </div>
         <div class="col-auto">
-            <p class="mb-0">{!! replacePlaceholders(translate('Crafted with', 'general'), [
-                'site_name' => '<a href="' . getSetting('site_url') . '">' . getSetting('site_name') . '</a>',
-            ]) !!}
+            <p class="mb-0">
+                Made by Arup
+                <span class="tm-copy-sep">|</span>
+                Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a>
+                <span class="tm-copy-sep">|</span>
+                Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>
             </p>
         </div>
     </div>
