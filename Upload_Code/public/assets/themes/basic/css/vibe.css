@@ -552,21 +552,25 @@ a {
 }
 
 .footer .footer-lower {
-    text-align: right;
+    text-align: center !important;
 }
 
 .footer .footer-lower .tm-copy-stack {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 4px;
+    margin: 0 auto;
 }
 
-.footer .footer-lower .tm-copy-meta,
-.footer .footer-lower .tm-copy-credits {
+.footer .footer-lower .tm-copy-line {
     font-size: 14px;
     line-height: 1.7;
-    text-align: right;
+    text-align: center !important;
+    width: 100%;
+    margin: 0;
 }
 
 .footer .footer-lower a {
