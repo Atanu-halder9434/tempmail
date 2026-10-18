@@ -1,7 +1,7 @@
 .git
 .github
 **/node_modules
-vendor
+/vendor
 **/tests
 .phpunit.cache
 npm-debug.log
