@@ -83,15 +83,6 @@
                             <div class="viewbox-body">
                                 @if ($message['attachments'])
                                     <div class="viewbox-attachments">
-                                        @if (!canUseFeature('attachments'))
-                                            <div class="can_see_attachments">
-                                                <div>
-                                                    <h4>{{ translate('Sign up to download attachments', 'general') }}</h4>
-                                                    <a href="{{ route('register') }}"
-                                                        class="btn btn-secondary">{{ translate('Register', 'general') }}</a>
-                                                </div>
-                                            </div>
-                                        @endif
                                         <div class="row row-cards">
                                             @foreach ($message['attachments'] as $attachment)
                                                 <div class="col-sm-12 col-md-6 col-lg-4">
@@ -109,13 +100,15 @@
                                                                         {{ formatSizeUnits($attachment['size']) }}
                                                                     </div>
                                                                 </div>
-                                                                <div class="col-auto">
-                                                                    <a href="{{ $attachment['url'] }}" target="_blank"
-                                                                        data-toggle="tooltip" data-placement="top"
-                                                                        title="{{ translate('Download', 'general') }}">
-                                                                        <i class="fa-solid fa-download"></i>
-                                                                    </a>
-                                                                </div>
+                                                                @if (canUseFeature('attachments'))
+                                                                    <div class="col-auto">
+                                                                        <a href="{{ $attachment['url'] }}" target="_blank"
+                                                                            data-toggle="tooltip" data-placement="top"
+                                                                            title="{{ translate('Download', 'general') }}">
+                                                                            <i class="fa-solid fa-download"></i>
+                                                                        </a>
+                                                                    </div>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>

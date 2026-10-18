@@ -4,16 +4,19 @@ use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 Route::namespace('Frontend')->middleware('maintenance')->group(function () {
-    // Authentication Routes
+    // Sign in / Sign up are disabled. Keep the route names so existing references
+    // resolve, but redirect every attempt back to the home page.
     Route::namespace('Auth')->middleware(['mcamara', 'checkBan'])->prefix(LaravelLocalization::setLocale())->group(function () {
-        Route::middleware(['guest'])->group(function () {
-            Route::get('login', 'LoginController@showLoginForm')->name('login');
-            Route::post('login', 'LoginController@login')->middleware('trustip');
-            Route::get('password/reset', 'ForgotPasswordController@showLinkRequestForm')->name('password.request');
-            Route::post('password/email', 'ForgotPasswordController@sendResetLinkEmail')->name('password.email')->middleware('demo');
-            Route::get('password/reset/{token}', 'ResetPasswordController@showResetForm')->name('password.reset');
-            Route::post('password/reset', 'ResetPasswordController@reset')->name('password.update');
-        });
+        Route::get('login', fn () => redirect()->route('index'))->name('login');
+        Route::post('login', fn () => redirect()->route('index'));
+
+        Route::get('register', fn () => redirect()->route('index'))->name('register');
+        Route::post('register', fn () => redirect()->route('index'));
+
+        Route::get('password/reset', fn () => redirect()->route('index'))->name('password.request');
+        Route::post('password/email', fn () => redirect()->route('index'))->name('password.email');
+        Route::get('password/reset/{token}', fn () => redirect()->route('index'))->name('password.reset');
+        Route::post('password/reset', fn () => redirect()->route('index'))->name('password.update');
 
         // Email Verification Routes
         Route::middleware(['auth:web', 'demo'])->group(function () {
@@ -22,19 +25,12 @@ Route::namespace('Frontend')->middleware('maintenance')->group(function () {
             Route::get('email/verify/{id}/{hash}', 'VerificationController@verify')->name('verification.verify');
             Route::post('email/resend', 'VerificationController@resend')->name('verification.resend');
         });
-
-        // Registration Routes
-        Route::middleware(['checkRegister'])->group(function () {
-            Route::get('register', 'RegisterController@showRegistrationForm')->name('register');
-            Route::post('register', 'RegisterController@register')->middleware('trustip');
-        });
     });
 
-    // Social Authentication Routes
-
+    // Social Authentication Routes (disabled)
     Route::namespace('Auth')->group(function () {
-        Route::get('auth/{provider}', 'SocialiteController@redirectToProvider')->name('social.login')->middleware(['demo', 'trustip']);
-        Route::get('auth/{provider}/callback', 'SocialiteController@handleProviderCallback')->name('social.callback');
+        Route::get('auth/{provider}', fn () => redirect()->route('index'))->name('social.login');
+        Route::get('auth/{provider}/callback', fn () => redirect()->route('index'))->name('social.callback');
     });
 
     Route::middleware(['mcamara', 'checkBan', 'auth:web', 'verified', 'demo'])->prefix(LaravelLocalization::setLocale())->group(function () {

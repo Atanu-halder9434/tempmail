@@ -2,7 +2,7 @@
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "framework": null,
     "installCommand": "echo skip-install",
-    "buildCommand": "mkdir -p dist/assets && cp -a Upload_Code/public/assets/. dist/assets/ && cp -a Upload_Code/public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html",
+    "buildCommand": "mkdir -p dist/assets && cp -a public/assets/. dist/assets/ && cp -a public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html",
     "outputDirectory": "dist",
     "functions": {
         "api/index.php": {

@@ -599,6 +599,15 @@ a {
     box-shadow: none !important;
 }
 
+.faqs .accordion-button,
+.faqs .accordion-button span,
+.faqs .accordion-button .accordion-button-icon,
+.faqs .accordion-button:not(.collapsed),
+.faqs .accordion-body,
+.faqs .accordion-body * {
+    color: #fff !important;
+}
+
 .question {
     background: linear-gradient(135deg, #7c5cff, #ff4d9d) !important;
     color: #fff !important;

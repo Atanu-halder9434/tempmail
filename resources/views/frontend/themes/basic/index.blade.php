@@ -10,6 +10,7 @@
     @include('frontend.themes.basic.sections.mailbox')
 
     @foreach (getSections() as $section)
+        @continue($section->name === 'get_in_touch')
         @if ($section->type == 'theme')
             @include('frontend.themes.basic.sections.' . $section->name)
         @else

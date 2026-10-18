@@ -1,8 +1,0 @@
-{
-    "private": true,
-    "scripts": {
-        "dev": "echo skip-dev",
-        "build": "mkdir -p dist/assets && cp -a public/assets/. dist/assets/ && cp -a public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html",
-        "vercel-build": "mkdir -p dist/assets && cp -a public/assets/. dist/assets/ && cp -a public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html"
-    }
-}

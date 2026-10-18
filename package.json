@@ -1,7 +1,8 @@
 {
     "private": true,
     "scripts": {
-        "build": "mkdir -p dist/assets && cp -a Upload_Code/public/assets/. dist/assets/ && cp -a Upload_Code/public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html",
-        "vercel-build": "mkdir -p dist/assets && cp -a Upload_Code/public/assets/. dist/assets/ && cp -a Upload_Code/public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html"
+        "dev": "echo skip-dev",
+        "build": "mkdir -p dist/assets && cp -a public/assets/. dist/assets/ && cp -a public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html",
+        "vercel-build": "mkdir -p dist/assets && cp -a public/assets/. dist/assets/ && cp -a public/favicon.ico dist/favicon.ico && printf '%s\\n' '<!doctype html><title>ok</title>' > dist/index.html"
     }
 }

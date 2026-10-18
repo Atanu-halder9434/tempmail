@@ -1,6 +1,7 @@
 .git
 .github
 **/node_modules
+vendor
 **/tests
 .phpunit.cache
 npm-debug.log
@@ -10,3 +11,8 @@ documentation.txt
 license.txt
 scripts
 .nvmrc
+Homestead.json
+Homestead.yaml
+auth.json
+.env.backup
+.env.production

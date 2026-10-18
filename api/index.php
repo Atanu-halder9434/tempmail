@@ -3,7 +3,7 @@
 error_reporting(E_ALL & ~E_DEPRECATED);
 ini_set('display_errors', '1');
 
-$publicRoot = realpath(__DIR__ . '/../Upload_Code/public');
+$publicRoot = realpath(__DIR__ . '/../public');
 $requestPath = urldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
 if ($publicRoot && $requestPath !== '/' && $requestPath !== '') {
     $candidate = realpath($publicRoot . '/' . ltrim($requestPath, '/'));
@@ -41,14 +41,12 @@ $directories = [
     $storagePath . '/framework/sessions',
     $storagePath . '/framework/views',
     $storagePath . '/logs',
-    __DIR__ . '/../Upload_Code/bootstrap/cache',
+    __DIR__ . '/../bootstrap/cache',
 ];
 
 $tmpEnv = '/tmp/.env';
 if (!is_file($tmpEnv)) {
     $envSources = [
-        __DIR__ . '/../Upload_Code/.env',
-        __DIR__ . '/../Upload_Code/.env.example',
         __DIR__ . '/../.env',
         __DIR__ . '/../.env.example',
     ];
@@ -110,7 +108,7 @@ foreach ($defaults as $key => $value) {
 }
 
 try {
-    require __DIR__ . '/../Upload_Code/public/index.php';
+    require __DIR__ . '/../public/index.php';
 } catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
