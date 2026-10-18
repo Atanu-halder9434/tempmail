@@ -6,7 +6,8 @@
     "outputDirectory": "dist",
     "functions": {
         "api/index.php": {
-            "runtime": "vercel-php@0.9.0"
+            "runtime": "vercel-php@0.9.0",
+            "excludeFiles": "{.git/**,.github/**,.monkeycode-tmp-files/**,.vercel/**,.vercelignore,node_modules/**,vercel.json,tests/**,**/tests/**,scripts/**,documentation.txt,license.txt,.nvmrc}"
         }
     },
     "routes": [
