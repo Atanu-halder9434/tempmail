@@ -159,6 +159,7 @@
     </script>
     <script src="{{ asset('assets/themes/basic/js/app.js?v=' . (env('SITE_VERSION') ?: '2')) }}" defer></script>
     <script src="{{ asset('assets/themes/basic/js/quick-change.js?v=1') }}" defer></script>
+    <script src="{{ asset('assets/themes/basic/js/copy-feedback.js?v=1') }}" defer></script>
     @if (!empty($custom_js ?? null))
         <script>
             {!! $custom_js !!}
