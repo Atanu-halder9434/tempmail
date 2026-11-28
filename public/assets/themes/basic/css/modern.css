@@ -1235,3 +1235,121 @@ body .mailbox .mailbox-body .empty p { color: var(--tm-ink-faint) !important; }
 body .tm-theme-toggle { border-color: var(--tm-ring) !important; }
 body .tm-theme-toggle:hover { border-color: var(--tm-accent) !important; }
 body .tm-brand-hl { border-color: var(--tm-ring) !important; }
+
+/* ==========================================================================
+   Modals (Change Email / QR / History) - the base theme assumed a dark skin
+   ========================================================================== */
+
+body .modal-content {
+  background: var(--tm-surface) !important;
+  color: var(--tm-ink) !important;
+  border: 1px solid var(--tm-ring) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 34px 90px -50px rgba(10, 6, 40, .8) !important;
+  padding: 6px;
+}
+
+body .modal-content .modal-header {
+  border-bottom: 0 !important;
+  padding: 14px 16px 6px !important;
+}
+
+body .modal-content .modal-title,
+body .modal-content .modal-header h5 {
+  color: var(--tm-ink) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+body .modal-content .modal-body { padding: 8px 16px 18px !important; }
+
+body .modal-content label,
+body .modal-content .form-label {
+  color: var(--tm-ink-soft) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px !important;
+}
+
+body .modal-content .form-control,
+body .modal-content .form-select,
+body .modal-content textarea {
+  background: var(--tm-bg) !important;
+  color: var(--tm-ink) !important;
+  border: 1px solid var(--tm-line) !important;
+  border-radius: 11px !important;
+  font-size: 14px !important;
+  padding: 10px 13px !important;
+}
+body .modal-content .form-control::placeholder { color: var(--tm-ink-faint) !important; }
+body .modal-content .form-control:focus,
+body .modal-content .form-select:focus {
+  border-color: var(--tm-accent) !important;
+  box-shadow: 0 0 0 4px var(--tm-tint) !important;
+  outline: none !important;
+}
+
+body .modal-content .input-group > .form-control { border-radius: 11px 0 0 11px !important; }
+body .modal-content .input-group > .btn {
+  border-radius: 0 11px 11px 0 !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, var(--tm-accent), var(--tm-accent-2)) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  padding: 0 16px !important;
+  white-space: nowrap;
+}
+
+body .modal-content .btn-primary,
+body .modal-content .btn.kill {
+  background: linear-gradient(135deg, var(--tm-accent), var(--tm-accent-2)) !important;
+  border: 0 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 14px 30px -20px rgba(91, 75, 255, .95) !important;
+}
+body .modal-content .btn-primary:hover { filter: brightness(1.07); }
+
+body .modal-content .btn-close {
+  opacity: .6;
+  filter: none;
+}
+body .modal-content .btn-close:hover { opacity: 1; }
+
+html[data-theme="dark"] body .modal-content .btn-close {
+  filter: invert(1) grayscale(1) brightness(2);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) body .modal-content .btn-close {
+    filter: invert(1) grayscale(1) brightness(2);
+  }
+}
+
+body .modal-backdrop.show { opacity: .6 !important; }
+
+/* select2 (Domain dropdown) */
+body .modal-content .select2-container .select2-selection--single {
+  height: auto !important;
+  background: var(--tm-bg) !important;
+  border: 1px solid var(--tm-line) !important;
+  border-radius: 11px !important;
+  padding: 9px 12px !important;
+}
+body .modal-content .select2-container .select2-selection__rendered {
+  color: var(--tm-ink) !important;
+  line-height: 1.4 !important;
+  padding: 0 !important;
+}
+body .modal-content .select2-container .select2-selection__arrow { top: 50% !important; transform: translateY(-50%); }
+body .select2-dropdown {
+  background: var(--tm-surface) !important;
+  border: 1px solid var(--tm-ring) !important;
+  border-radius: 12px !important;
+  color: var(--tm-ink) !important;
+}
+body .select2-results__option { color: var(--tm-ink) !important; }
+body .select2-results__option--highlighted { background: var(--tm-accent) !important; color: #fff !important; }
+body .select2-results__group { color: var(--tm-ink-faint) !important; }
