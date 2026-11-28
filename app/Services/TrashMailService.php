@@ -93,6 +93,10 @@ class TrashMailService
 
     public function allMessages($email, $time = 0)
     {
+        if ($this->apiDriver()) {
+            return $this->apiMessages($email);
+        }
+
         $extractEmail = $this->extractEmail($email);
 
         $domainPrefix = $extractEmail['domainPrefix'];
@@ -151,6 +155,10 @@ class TrashMailService
 
     public function getMessage($hash_id)
     {
+        if (strpos((string) $hash_id, 'mt_') === 0) {
+            return $this->apiMessage($hash_id);
+        }
+
         try {
 
             //return Cache::remember($hash_id, 10000 * 60, function () use ($message, $hash_id, $domainPrefix, $prefix) {
@@ -692,6 +700,20 @@ class TrashMailService
 
     public function createEmail($email = null, $domain = null, $user_id = null)
     {
+        if ($this->apiDriver()) {
+            try {
+                $box = $this->api()->create();
+                if ($box) {
+                    Cookie::queue(Cookie::make('email', $box['address'], 1440));
+                    Cookie::queue(Cookie::make('mt_pass', Crypt::encryptString($box['password']), 1440));
+                    return $box['address'];
+                }
+            } catch (\Throwable $e) {
+                Log::error('mailtm create: ' . $e->getMessage());
+            }
+            return false;
+        }
+
         if ($email === null) {
             $random_email = $this->generateRandomEmail();
             if ($random_email == false) {
@@ -722,6 +744,155 @@ class TrashMailService
             return TrashMail::where("user_id", Auth::user()->id)->whereIn('email', $emails)->delete();
         } else {
             return TrashMail::where("fingerprint", $this->generateFingerprint())->whereNull('user_id')->whereIn('email', $emails)->delete();
+        }
+    }
+    /* ---------------------------------------------------------------------
+     | mail.tm driver (MAIL_DRIVER=mailtm)
+     | Keeps the exact array shape the views already expect.
+     * ------------------------------------------------------------------ */
+
+    protected function apiDriver()
+    {
+        return env('MAIL_DRIVER', 'imap') === 'mailtm';
+    }
+
+    protected function api()
+    {
+        return app(\App\Services\MailTmService::class);
+    }
+
+    protected function apiPassword()
+    {
+        $raw = Cookie::get('mt_pass');
+        if (!$raw) {
+            return null;
+        }
+        try {
+            return Crypt::decryptString($raw);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected function apiFormat($item, $content = '')
+    {
+        $from = isset($item['from']) && is_array($item['from']) ? $item['from'] : [];
+        $to = [];
+        foreach ((array) (isset($item['to']) ? $item['to'] : []) as $t) {
+            if (!empty($t['address'])) {
+                $to[] = $t['address'];
+            }
+        }
+
+        $rawId = isset($item['id']) ? $item['id'] : '';
+        $id = 'mt_' . rtrim(strtr(base64_encode($rawId), '+/', '-_'), '=');
+
+        try {
+            $received = Carbon::parse(isset($item['createdAt']) ? $item['createdAt'] : 'now')
+                ->setTimezone(config('app.timezone'))->toDateTimeString();
+        } catch (\Throwable $e) {
+            $received = date('Y-m-d H:i:s');
+        }
+
+        return [
+            'is_seen' => !empty($item['seen']),
+            'subject' => isset($item['subject']) && $item['subject'] !== '' ? $item['subject'] : '(no subject)',
+            'from' => !empty($from['name']) ? $from['name'] : (isset($from['address']) ? $from['address'] : ''),
+            'from_email' => isset($from['address']) ? $from['address'] : '',
+            'to' => implode(', ', $to),
+            'receivedAt' => $received,
+            'id' => $id,
+            'html' => !empty($item['html']),
+            'content' => $content,
+            'attachments' => [],
+        ];
+    }
+
+    protected function apiMessages($email)
+    {
+        $response = [
+            'status' => true,
+            'mailbox' => $email,
+            'email_token' => encrypt_email($email),
+            'messages' => [],
+        ];
+
+        try {
+            $password = $this->apiPassword();
+            if (!$password) {
+                return $response;
+            }
+
+            $api = $this->api();
+            $token = $api->login($email, $password);
+            if (!$token) {
+                return $response;
+            }
+
+            foreach ($api->listMessages($token) as $item) {
+                $response['messages'][] = $this->apiFormat($item);
+            }
+        } catch (\Throwable $e) {
+            Log::error('mailtm list: ' . $e->getMessage());
+        }
+
+        return $response;
+    }
+
+    protected function apiMessage($hash_id)
+    {
+        try {
+            $encoded = substr($hash_id, 3);
+            $padded = strtr($encoded, '-_', '+/');
+            $padded .= str_repeat('=', (4 - strlen($padded) % 4) % 4);
+            $messageId = base64_decode($padded);
+            if (!$messageId) {
+                return false;
+            }
+
+            $email = Cookie::get('email');
+            $password = $this->apiPassword();
+            if (!$email || !$password) {
+                return false;
+            }
+
+            $api = $this->api();
+            $token = $api->login($email, $password);
+            if (!$token) {
+                return false;
+            }
+
+            $item = $api->getMessage($token, $messageId);
+            if (!$item) {
+                return false;
+            }
+
+            $htmlUrl = null;
+            if (!empty($item['html'])) {
+                $htmlUrl = is_array($item['html']) ? reset($item['html']) : $item['html'];
+            }
+            $textUrl = null;
+            if (!empty($item['text'])) {
+                $textUrl = is_array($item['text']) ? reset($item['text']) : $item['text'];
+            }
+
+            $html = $htmlUrl ? $api->fetchBody($token, $htmlUrl) : '';
+            $text = $textUrl ? $api->fetchBody($token, $textUrl) : '';
+
+            if ($html) {
+                $content = str_replace('<a', '<a target="blank"', $html);
+            } else {
+                $plain = $text !== '' ? $text : (isset($item['intro']) ? $item['intro'] : '');
+                $content = '<p>' . nl2br(e($plain)) . '</p>';
+            }
+
+            $data = $this->apiFormat($item, $content);
+            $data['html'] = (bool) $html;
+
+            return $data;
+        } catch (\Throwable $e) {
+            Log::error('mailtm message: ' . $e->getMessage());
+            return false;
         }
     }
 }
