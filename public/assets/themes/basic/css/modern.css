@@ -1364,3 +1364,17 @@ body .tm-heart {
   margin-left: 1px;
 }
 body .tm-copy-line { white-space: nowrap; }
+
+/* ==========================================================================
+   Header cleanup: the language/hamburger block and the old slide-out drawer
+   came from the removed vibe skin - they render as a stray icon box and a
+   blank white panel, so they are switched off. Logo + theme switch remain.
+   ========================================================================== */
+
+body .nav-actions-sm { display: none !important; }
+
+body .nav-menu { display: none !important; }
+
+/* make sure the theme switch stays reachable in the header */
+body .nav-inner { justify-content: space-between; }
+body .tm-theme-toggle { margin-left: auto; }
