@@ -701,3 +701,59 @@ body .mailbox:not(.empty) .mailbox-body { height: auto !important; }
   }
   body .mailbox.empty .mailbox-body { height: 260px !important; }
 }
+
+/* ==========================================================================
+   Mail-themed background art (SVG, no external images)
+   ========================================================================== */
+
+body {
+  background-image:
+    radial-gradient(1100px 480px at 8% -10%, rgba(91, 75, 255, .12), transparent 62%),
+    radial-gradient(900px 420px at 96% 2%, rgba(154, 107, 255, .12), transparent 60%),
+    url("../img/mail-pattern.svg") !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+  background-position: 0 0, 0 0, 0 0 !important;
+  background-size: auto, auto, 260px 260px !important;
+  background-attachment: scroll, scroll, fixed !important;
+  background-color: var(--tm-bg) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image:
+      radial-gradient(1100px 480px at 8% -10%, rgba(124, 107, 255, .16), transparent 62%),
+      radial-gradient(900px 420px at 96% 2%, rgba(176, 139, 255, .12), transparent 60%),
+      url("../img/mail-pattern-dark.svg") !important;
+  }
+}
+
+/* the illustration behind the hero */
+body .header-wrapper { position: relative; }
+
+body .header-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: -34px 0 auto 0;
+  height: 460px;
+  background: url("../img/mail-hero.svg") no-repeat center -18px / min(700px, 98%) auto;
+  opacity: .26;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body .header-wrapper > .container {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  body .header-wrapper::before { opacity: .26; }
+}
+
+@media (max-width: 767px) {
+  body .header-wrapper::before {
+    background-size: 118% auto;
+    background-position: center -14px;
+    opacity: .16;
+  }
+}

@@ -25,3 +25,14 @@ In `layouts/app.blade.php`, swap the `modern.css` line back for the commented `v
   browsers cache theme CSS.
 - The inbox still needs a working catch-all IMAP mailbox for mail to arrive - see the
   separate troubleshooting guide. This UI work does not change that.
+
+## Background art (second commit)
+
+Three new SVGs in `public/assets/themes/basic/img/`:
+
+- `mail-pattern.svg` - repeating envelope/paper-plane tile, light theme
+- `mail-pattern-dark.svg` - same tile tuned for dark theme
+- `mail-hero.svg` - the envelope + paper plane illustration behind the hero
+
+They are pure vector (a few KB each), so no extra requests to third parties and no
+copyright question. `modern.css` layers them under the gradients; dark mode swaps the tile.
