@@ -21,10 +21,19 @@
     <div class="footer-upper">
         <div class="container">
             <div class="row row-cols-1 row-cols-sm-2 align-items-center g-4">
-                <div class="col d-flex justify-content-center justify-content-sm-start">
-                    <a href="{{ route('index') }}" class="logo tm-brand">
-                        <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
-                    </a>
+                <div class="col">
+                    <div class="tm-brand-block">
+                        <a href="{{ route('index') }}" class="logo tm-brand tm-brand-hl">
+                            <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
+                        </a>
+                        <div class="tm-copy-stack">
+                            <p class="mb-0 tm-copy-line">&copy; <span data-year>2026</span></p>
+                            <p class="mb-0 tm-copy-line">| Version {{ env('SITE_VERSION', '2.5') }} |</p>
+                            <p class="mb-0 tm-copy-line"><a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a></p>
+                            <p class="mb-0 tm-copy-line">Made by Arup with ❣️</p>
+                            <p class="mb-0 tm-copy-line">| Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a> | Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>|</p>
+                        </div>
+                    </div>
                 </div>
                 <div class="col d-flex justify-content-center justify-content-sm-end">
                     <div class="footer-links">
@@ -35,17 +44,6 @@
                         @endforeach
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="footer-lower">
-        <div class="container">
-            <div class="tm-copy-stack">
-                <p class="mb-0 tm-copy-line">&copy; <span data-year>2026</span></p>
-                <p class="mb-0 tm-copy-line">| Version {{ env('SITE_VERSION', '2.5') }} |</p>
-                <p class="mb-0 tm-copy-line"><a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a></p>
-                <p class="mb-0 tm-copy-line">Made by Arup with ❣️</p>
-                <p class="mb-0 tm-copy-line">| Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a> | Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>|</p>
             </div>
         </div>
     </div>

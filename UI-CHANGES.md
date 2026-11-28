@@ -36,3 +36,10 @@ Three new SVGs in `public/assets/themes/basic/img/`:
 
 They are pure vector (a few KB each), so no extra requests to third parties and no
 copyright question. `modern.css` layers them under the gradients; dark mode swaps the tile.
+
+## Footer (third commit)
+
+- `partials/footer.blade.php` - the copyright block now sits **inside** the brand block, under
+  the logo, instead of a separate bottom strip. The old `.footer-lower` wrapper is gone.
+- `modern.css` - `.tm-brand-hl` highlights the logo with a soft gradient pill and an accent
+  underline; the copy lines are left aligned under it (centred on phones).
