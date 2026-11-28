@@ -7,8 +7,9 @@
 <nav class="nav">
     <div class="container">
         <div class="nav-inner">
-            <a href="{{ route('index') }}" class="logo tm-brand">
-                <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
+            <a href="{{ route('index') }}" class="logo tm-brand" aria-label="{{ getSetting('site_name') }}">
+                <img src="{{ asset('assets/themes/basic/img/logo-mark.svg') }}" alt="" class="tm-brand-mark" aria-hidden="true">
+                <span class="tm-brand-word">{{ str_replace(' ', '', getSetting('site_name') ?: 'Temp Mail') }}</span>
             </a>
             <!-- End Logo -->
             <!-- Start Nav Actions SM -->

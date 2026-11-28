@@ -23,8 +23,9 @@
             <div class="row row-cols-1 row-cols-sm-2 align-items-center g-4">
                 <div class="col">
                     <div class="tm-brand-block">
-                        <a href="{{ route('index') }}" class="logo tm-brand tm-brand-hl">
-                            <img src="{{ asset('assets/themes/basic/img/logo.png') }}" alt="{{ getSetting('site_name') }}" class="tm-brand-logo">
+                        <a href="{{ route('index') }}" class="logo tm-brand tm-brand-hl" aria-label="{{ getSetting('site_name') }}">
+                            <img src="{{ asset('assets/themes/basic/img/logo-mark.svg') }}" alt="" class="tm-brand-mark" aria-hidden="true">
+                            <span class="tm-brand-word">{{ str_replace(' ', '', getSetting('site_name') ?: 'Temp Mail') }}</span>
                         </a>
                         <div class="tm-copy-stack">
                             <p class="mb-0 tm-copy-line">&copy; <span data-year>2026</span></p>
