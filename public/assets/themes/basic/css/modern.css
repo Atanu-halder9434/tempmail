@@ -1127,3 +1127,111 @@ body .tm-brand-block .tm-brand-word { font-size: 17px; }
   body .tm-brand-mark { width: 30px; height: 30px; }
   body .tm-brand-word { font-size: 16px; }
 }
+
+/* ==========================================================================
+   Coloured accents: action buttons, address pill, inbox card, empty state
+   ========================================================================== */
+
+:root {
+  --tm-ring: rgba(91, 75, 255, .28);
+  --tm-ring-strong: rgba(91, 75, 255, .55);
+  --tm-tint: rgba(91, 75, 255, .07);
+  --tm-tint-2: rgba(154, 107, 255, .10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tm-ring: rgba(150, 132, 255, .30);
+    --tm-ring-strong: rgba(168, 150, 255, .62);
+    --tm-tint: rgba(140, 120, 255, .10);
+    --tm-tint-2: rgba(180, 140, 255, .12);
+  }
+}
+html[data-theme="light"] {
+  --tm-ring: rgba(91, 75, 255, .28);
+  --tm-ring-strong: rgba(91, 75, 255, .55);
+  --tm-tint: rgba(91, 75, 255, .07);
+  --tm-tint-2: rgba(154, 107, 255, .10);
+}
+html[data-theme="dark"] {
+  --tm-ring: rgba(150, 132, 255, .30);
+  --tm-ring-strong: rgba(168, 150, 255, .62);
+  --tm-tint: rgba(140, 120, 255, .10);
+  --tm-tint-2: rgba(180, 140, 255, .12);
+}
+
+/* action buttons */
+body .tm-actions-bar .mail-action,
+body .tm-actions-bar .mail-action.btn-light {
+  border: 1px solid var(--tm-ring) !important;
+  background-image: linear-gradient(180deg, var(--tm-tint), transparent) !important;
+  background-color: var(--tm-surface) !important;
+  color: var(--tm-ink) !important;
+  box-shadow: 0 10px 24px -20px rgba(91, 75, 255, .9) !important;
+}
+body .tm-actions-bar .mail-action i,
+body .tm-actions-bar .mail-action .mail-action-text { color: var(--tm-accent) !important; }
+body .tm-actions-bar .mail-action:hover,
+body .tm-actions-bar .mail-action.btn-light:hover {
+  border-color: var(--tm-ring-strong) !important;
+  background-image: linear-gradient(180deg, var(--tm-tint-2), var(--tm-tint)) !important;
+  color: var(--tm-accent) !important;
+  transform: translateY(-1px);
+}
+body .tm-actions-bar .mail-action.kill,
+body .tm-actions-bar .mail-action#delete {
+  border-color: rgba(240, 80, 110, .35) !important;
+}
+body .tm-actions-bar .mail-action.kill i,
+body .tm-actions-bar .mail-action#delete i,
+body .tm-actions-bar .mail-action.kill .mail-action-text { color: #f0506e !important; }
+body .tm-actions-bar .mail-action.kill:hover {
+  border-color: rgba(240, 80, 110, .7) !important;
+  background-image: linear-gradient(180deg, rgba(240, 80, 110, .10), transparent) !important;
+}
+
+/* address pill */
+body .mail-wrapper .mail-selection .mail-select .mail-input {
+  border: 1.5px solid var(--tm-ring) !important;
+  box-shadow: 0 0 0 5px var(--tm-tint), var(--tm-shadow) !important;
+}
+body .mail-wrapper .mail-selection .mail-select .mail-input:focus-within {
+  border-color: var(--tm-accent) !important;
+  box-shadow: 0 0 0 6px var(--tm-tint-2), var(--tm-shadow) !important;
+}
+
+/* inbox card + header */
+body .mailbox {
+  border: 1px solid var(--tm-ring) !important;
+  box-shadow: 0 24px 60px -40px rgba(91, 75, 255, .75), var(--tm-shadow) !important;
+}
+body .mailbox .mailbox-header {
+  background-image: linear-gradient(180deg, var(--tm-tint), transparent) !important;
+  border-bottom: 1px solid var(--tm-ring) !important;
+}
+body .mailbox .mailbox-header-item p { color: var(--tm-accent) !important; opacity: .85; }
+
+/* empty state ring + tinted illustration */
+body .mailbox .mailbox-body .empty {
+  position: relative;
+}
+body .mailbox.empty .mailbox-body::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--tm-ring);
+  background-image: linear-gradient(180deg, var(--tm-tint), transparent 70%);
+  pointer-events: none;
+}
+body .mailbox .mailbox-body .empty-icon svg {
+  filter: sepia(1) hue-rotate(205deg) saturate(2.6) brightness(1.02);
+  opacity: .9;
+}
+body .mailbox .mailbox-body .empty h2 { color: var(--tm-accent) !important; }
+body .mailbox .mailbox-body .empty p { color: var(--tm-ink-faint) !important; }
+
+/* theme switch + brand pill pick up the same ring */
+body .tm-theme-toggle { border-color: var(--tm-ring) !important; }
+body .tm-theme-toggle:hover { border-color: var(--tm-accent) !important; }
+body .tm-brand-hl { border-color: var(--tm-ring) !important; }
