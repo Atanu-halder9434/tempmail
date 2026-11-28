@@ -78,3 +78,23 @@ Route::middleware('not-installed')->group(function () {
 
     // System clear route
 });
+
+/*
+|--------------------------------------------------------------------------
+| Mail driver self-check (no secrets, read only)
+|--------------------------------------------------------------------------
+| Open /mailcheck to see which driver is active and whether the mail.tm API
+| answers from this deployment.
+*/
+Route::get('/mailcheck', function () {
+    $svc = new \App\Services\MailTmService();
+
+    return response()->json([
+        'driver' => env('MAIL_DRIVER', 'imap'),
+        'imap_env_set' => (bool) env('IMAP_HOST'),
+        'cookie_email' => \Illuminate\Support\Facades\Cookie::get('email'),
+        'has_password_cookie' => (bool) \Illuminate\Support\Facades\Cookie::get('mt_pass'),
+        'app_url' => config('app.url'),
+        'api' => $svc->diagnose(),
+    ]);
+});

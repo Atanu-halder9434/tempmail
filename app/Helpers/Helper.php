@@ -715,6 +715,14 @@ if (!function_exists('currentMailbox')) {
     {
         try {
             $email = \Illuminate\Support\Facades\Cookie::get('email');
+
+            // With the API driver an address is only usable when the matching
+            // mailbox password is in the cookie too. An address left over from
+            // IMAP mode must not be reused, or the inbox stays empty forever.
+            if (env('MAIL_DRIVER') === 'mailtm' && !\Illuminate\Support\Facades\Cookie::get('mt_pass')) {
+                $email = null;
+            }
+
             if (!empty($email) && str_contains($email, '@')) {
                 return $email;
             }

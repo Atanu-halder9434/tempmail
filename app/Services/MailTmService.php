@@ -8,6 +8,8 @@ namespace App\Services;
  * Used when MAIL_DRIVER=mailtm. It replaces the IMAP mailbox with the public
  * mail.tm API, so the site can receive mail without owning a mail server.
  * Every call is guarded so a network problem can never take the site down.
+ *
+ * cURL is used when the extension is present, otherwise the stream wrapper.
  */
 class MailTmService
 {
@@ -19,29 +21,63 @@ class MailTmService
         $this->base = rtrim($base ?: 'https://api.mail.tm', '/');
     }
 
-    protected function request($path, $method = 'GET', $token = null, $body = null)
+    /**
+     * @return array [int $status, string|null $body]
+     */
+    protected function send($path, $method = 'GET', $token = null, $body = null, $json = true)
     {
-        $headers = "Accept: application/json\r\n";
+        $url = $this->base . $path;
+
+        $headers = [];
+        if ($json) {
+            $headers[] = 'Accept: application/json';
+        }
         if ($token) {
-            $headers .= "Authorization: Bearer " . $token . "\r\n";
+            $headers[] = 'Authorization: Bearer ' . $token;
         }
         if ($body !== null) {
-            $headers .= "Content-Type: application/json\r\n";
+            $headers[] = 'Content-Type: application/json';
         }
 
+        $payload = $body === null ? null : json_encode($body);
+
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CUSTOMREQUEST => $method,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_TIMEOUT => 20,
+                CURLOPT_FOLLOWLOCATION => true,
+            ]);
+            if ($payload !== null) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+            }
+            $raw = curl_exec($ch);
+            $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            return [$status, $raw === false ? null : $raw];
+        }
+
+        $headerLine = implode("\r\n", $headers) . "\r\n";
         $options = [
             'http' => [
                 'method' => $method,
-                'header' => $headers,
+                'header' => $headerLine,
                 'timeout' => 20,
                 'ignore_errors' => true,
             ],
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true,
+            ],
         ];
-        if ($body !== null) {
-            $options['http']['content'] = json_encode($body);
+        if ($payload !== null) {
+            $options['http']['content'] = $payload;
         }
 
-        $raw = @file_get_contents($this->base . $path, false, stream_context_create($options));
+        $raw = @file_get_contents($url, false, stream_context_create($options));
 
         $status = 0;
         if (isset($http_response_header) && is_array($http_response_header)) {
@@ -52,36 +88,20 @@ class MailTmService
             }
         }
 
-        if ($raw === false || $raw === '') {
+        return [$status, $raw === false ? null : $raw];
+    }
+
+    protected function request($path, $method = 'GET', $token = null, $body = null)
+    {
+        list($status, $raw) = $this->send($path, $method, $token, $body, true);
+        if ($raw === null || $raw === '') {
             return [$status, null];
         }
 
         return [$status, json_decode($raw, true)];
     }
 
-    /** Raw (non-JSON) GET, used for message bodies. */
-    protected function requestRaw($path, $token = null)
-    {
-        $headers = "Accept: */*\r\n";
-        if ($token) {
-            $headers .= "Authorization: Bearer " . $token . "\r\n";
-        }
-
-        $options = [
-            'http' => [
-                'method' => 'GET',
-                'header' => $headers,
-                'timeout' => 20,
-                'ignore_errors' => true,
-            ],
-        ];
-
-        $raw = @file_get_contents($this->base . $path, false, stream_context_create($options));
-
-        return $raw === false ? '' : $raw;
-    }
-
-    /** First usable public domain, e.g. "mail.tm". */
+    /** First usable public domain, e.g. "euploading.com". */
     public function pickDomain()
     {
         list($status, $data) = $this->request('/domains');
@@ -204,6 +224,24 @@ class MailTmService
             return '';
         }
 
-        return $this->requestRaw($path, $token);
+        list($status, $raw) = $this->send($path, 'GET', $token, null, false);
+
+        return $raw === null ? '' : $raw;
+    }
+
+    /** Diagnostic: lets the site report why no mail is arriving. */
+    public function diagnose()
+    {
+        $out = ['base' => $this->base, 'curl' => function_exists('curl_init'), 'domains' => null, 'status' => null];
+        list($status, $data) = $this->request('/domains');
+        $out['status'] = $status;
+        if (is_array($data)) {
+            $list = isset($data['hydra:member']) ? $data['hydra:member'] : $data;
+            $out['domains'] = array_values(array_filter(array_map(function ($d) {
+                return isset($d['domain']) ? $d['domain'] : null;
+            }, (array) $list)));
+        }
+
+        return $out;
     }
 }
