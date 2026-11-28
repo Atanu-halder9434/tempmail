@@ -204,7 +204,7 @@ $(document).ready(function() {
             name += chars.charAt(Math.floor(Math.random() * chars.length));
         }
         name += Math.floor(10 + Math.random() * 89);
-        return name + "@tempmail.org";
+        return name + "@mycyberworld.online";
     }
 
     function ensureMailboxVisible() {

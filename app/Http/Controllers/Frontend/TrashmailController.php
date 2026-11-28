@@ -36,7 +36,7 @@ class TrashmailController extends Controller
         $email = Cookie::get('email');
         if (!$email) {
             $user = substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6) . rand(10, 99);
-            $email = $user . '@tempmail.org';
+            $email = $user . '@mycyberworld.online';
             Cookie::queue(Cookie::make('email', $email, 1440));
         }
 

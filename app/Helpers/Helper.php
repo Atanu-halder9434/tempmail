@@ -728,14 +728,14 @@ if (!function_exists('currentMailbox')) {
             }
 
             $user = substr(str_shuffle('abcdefghijklmnopqrstuvwxyz'), 0, 6) . rand(10, 99);
-            $email = $user . '@tempmail.org';
+            $email = $user . '@mycyberworld.online';
             \Illuminate\Support\Facades\Cookie::queue(
                 \Illuminate\Support\Facades\Cookie::make('email', $email, 1440)
             );
 
             return $email;
         } catch (\Throwable $e) {
-            return 'guest' . rand(1000, 9999) . '@tempmail.org';
+            return 'guest' . rand(1000, 9999) . '@mycyberworld.online';
         }
     }
 }
