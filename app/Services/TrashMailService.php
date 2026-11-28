@@ -99,7 +99,27 @@ class TrashMailService
         $prefix = $extractEmail['prefix'];
         $tag = $extractEmail['tag'];
 
-        $imap = Imap::where('tag', $tag)->first();
+        $imap = null;
+
+        try {
+            $imap = Imap::where('tag', $tag)->first();
+        } catch (\Throwable $e) {
+            $imap = null;
+        }
+
+        // No database row? Fall back to the IMAP_* environment variables, so a
+        // deployment without a database can still receive mail.
+        if ($imap === null && env('IMAP_HOST') && env('IMAP_USERNAME') && env('IMAP_PASSWORD')) {
+            $imap = (object) [
+                'tag' => $tag,
+                'host' => env('IMAP_HOST'),
+                'port' => env('IMAP_PORT', 993),
+                'encryption' => env('IMAP_ENCRYPTION', 'ssl'),
+                'validate_certificates' => true,
+                'username' => env('IMAP_USERNAME'),
+                'password' => env('IMAP_PASSWORD'),
+            ];
+        }
 
         if ($imap === null) {
             return [
