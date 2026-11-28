@@ -935,3 +935,136 @@ body .tm-brand-block .tm-copy-line {
     line-height: 1.4;
   }
 }
+
+/* ==========================================================================
+   Manual dark/light switch + security background + brand colour
+   ========================================================================== */
+
+/* the switch wins over the system preference */
+html[data-theme="dark"] {
+  --tm-bg: #0d0d14;
+  --tm-surface: #16161f;
+  --tm-surface-2: #1b1b26;
+  --tm-ink: #ececf4;
+  --tm-ink-soft: #a3a3b8;
+  --tm-ink-faint: #7b7b92;
+  --tm-line: #262634;
+  --tm-line-soft: #20202c;
+  --tm-accent: #7c6bff;
+  --tm-accent-2: #b08bff;
+  --tm-accent-soft: #201d3a;
+  --tm-shadow: 0 24px 60px -34px rgba(0, 0, 0, .9);
+  --tm-shadow-sm: 0 10px 26px -18px rgba(0, 0, 0, .85);
+}
+
+html[data-theme="light"] {
+  --tm-bg: #f6f6fb;
+  --tm-surface: #ffffff;
+  --tm-surface-2: #fbfbfe;
+  --tm-ink: #14141c;
+  --tm-ink-soft: #5c5c70;
+  --tm-ink-faint: #8b8b9e;
+  --tm-line: #e6e6f0;
+  --tm-line-soft: #eeeef6;
+  --tm-accent: #5b4bff;
+  --tm-accent-2: #9a6bff;
+  --tm-accent-soft: #eeebff;
+  --tm-shadow: 0 22px 50px -30px rgba(30, 24, 90, .45);
+  --tm-shadow-sm: 0 8px 22px -16px rgba(30, 24, 90, .5);
+}
+
+/* background art follows the chosen theme */
+html[data-theme="light"] body,
+html[data-theme="dark"] body {
+  background-color: var(--tm-bg) !important;
+}
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(1100px 480px at 8% -10%, rgba(91, 75, 255, .12), transparent 62%),
+    radial-gradient(900px 420px at 96% 2%, rgba(154, 107, 255, .12), transparent 60%),
+    url("../img/security-pattern.svg") !important;
+}
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(1100px 480px at 8% -10%, rgba(124, 107, 255, .16), transparent 62%),
+    radial-gradient(900px 420px at 96% 2%, rgba(176, 139, 255, .12), transparent 60%),
+    url("../img/security-pattern-dark.svg") !important;
+}
+
+/* system default keeps working, but with the security art */
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) body {
+    background-image:
+      radial-gradient(1100px 480px at 8% -10%, rgba(91, 75, 255, .12), transparent 62%),
+      radial-gradient(900px 420px at 96% 2%, rgba(154, 107, 255, .12), transparent 60%),
+      url("../img/security-pattern.svg") !important;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) body {
+    background-image:
+      radial-gradient(1100px 480px at 8% -10%, rgba(124, 107, 255, .16), transparent 62%),
+      radial-gradient(900px 420px at 96% 2%, rgba(176, 139, 255, .12), transparent 60%),
+      url("../img/security-pattern-dark.svg") !important;
+  }
+}
+
+/* security hero illustration */
+body .header-wrapper::before {
+  background-image: url("../img/security-hero.svg") !important;
+  background-size: min(660px, 96%) auto !important;
+  opacity: .30 !important;
+}
+@media (max-width: 767px) {
+  body .header-wrapper::before { opacity: .18 !important; }
+}
+
+/* ------------------------------------------------------- theme switch */
+
+body .tm-theme-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid var(--tm-line);
+  background: var(--tm-surface);
+  color: var(--tm-ink);
+  cursor: pointer;
+  box-shadow: var(--tm-shadow-sm);
+  transition: border-color .15s ease, color .15s ease, transform .1s ease;
+}
+body .tm-theme-toggle:hover { border-color: var(--tm-accent); color: var(--tm-accent); }
+body .tm-theme-toggle:active { transform: translateY(1px); }
+body .tm-theme-toggle svg { display: block; }
+
+body .tm-theme-toggle .tm-ic-sun { display: none; }
+body .tm-theme-toggle .tm-ic-moon { display: block; }
+
+html[data-theme="dark"] .tm-theme-toggle .tm-ic-sun { display: block; }
+html[data-theme="dark"] .tm-theme-toggle .tm-ic-moon { display: none; }
+html[data-theme="light"] .tm-theme-toggle .tm-ic-sun { display: none; }
+html[data-theme="light"] .tm-theme-toggle .tm-ic-moon { display: block; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .tm-theme-toggle .tm-ic-sun { display: block; }
+  html:not([data-theme]) .tm-theme-toggle .tm-ic-moon { display: none; }
+}
+
+@media (max-width: 575px) {
+  body .tm-theme-toggle { width: 34px; height: 34px; border-radius: 10px; }
+  body .nav-inner { gap: 10px; }
+}
+
+/* --------------------------------------------------- brand colour shift */
+
+/* the shipped logo is blue; rotate its hue into the violet accent */
+body .tm-brand-logo {
+  filter: hue-rotate(48deg) saturate(1.1) brightness(1.02);
+}
+
+/* simple inline nav links (preview / flat menus) */
+body .nav-menu > a + a { margin-left: 18px; }

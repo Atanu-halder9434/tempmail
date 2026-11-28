@@ -123,8 +123,38 @@
                 </div>
             </div>
             <!-- End Nav Menu -->
+            <button type="button" class="tm-theme-toggle" id="tmThemeToggle" aria-label="Toggle dark or light mode" title="Dark / light mode">
+                <svg class="tm-ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path>
+                </svg>
+                <svg class="tm-ic-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"></path>
+                </svg>
+            </button>
         </div>
         <!-- End Nav Inner -->
     </div>
 </nav>
 <!-- End Nav -->
+
+<script>
+(function () {
+    var KEY = 'tm-theme';
+    var root = document.documentElement;
+    try { var saved = localStorage.getItem(KEY); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+    function current() {
+        var t = root.getAttribute('data-theme');
+        if (t) return t;
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('#tmThemeToggle') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        var next = current() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+})();
+</script>
