@@ -31,7 +31,7 @@
                             <p class="mb-0 tm-copy-line">&copy; <span data-year>2026</span></p>
                             <p class="mb-0 tm-copy-line">| Version {{ env('SITE_VERSION', '2.5') }} |</p>
                             <p class="mb-0 tm-copy-line"><a href="{{ url('/') }}">{{ parse_url(url('/'), PHP_URL_HOST) ?: url('/') }}</a></p>
-                            <p class="mb-0 tm-copy-line">Made by Arup with ❣️</p>
+                            <p class="mb-0 tm-copy-line">Made by Arup with <svg class="tm-heart" viewBox="0 0 24 24" width="11" height="11" role="img" aria-label="love"><path d="M12 20.5S4.8 16.2 3.1 12A5 5 0 0112 6.2 5 5 0 0120.9 12c-1.7 4.2-8.9 8.5-8.9 8.5z" fill="#f0506e"/></svg></p>
                             <p class="mb-0 tm-copy-line">| Part of <a href="https://mycyberworld.online" target="_blank" rel="noopener">mycyberworld.online</a> | Portfolio: <a href="https://arupdark.online" target="_blank" rel="noopener">arupdark.online</a>|</p>
                         </div>
                     </div>

@@ -1353,3 +1353,14 @@ body .select2-dropdown {
 body .select2-results__option { color: var(--tm-ink) !important; }
 body .select2-results__option--highlighted { background: var(--tm-accent) !important; color: #fff !important; }
 body .select2-results__group { color: var(--tm-ink-faint) !important; }
+
+/* inline heart icon (replaces the emoji, which rendered as a tofu box on
+   tablets and some Android browsers) */
+body .tm-heart {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  vertical-align: -1px;
+  margin-left: 1px;
+}
+body .tm-copy-line { white-space: nowrap; }
