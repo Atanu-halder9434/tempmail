@@ -86,15 +86,27 @@ Route::middleware('not-installed')->group(function () {
 | Open /mailcheck to see which driver is active and whether the mail.tm API
 | answers from this deployment.
 */
-Route::get('/mailcheck', function () {
+Route::get('/mailcheck', function (\Illuminate\Http\Request $request) {
     $svc = new \App\Services\MailTmService();
 
-    return response()->json([
+    $out = [
         'driver' => env('MAIL_DRIVER', 'imap'),
+        'api_active' => function_exists('use_mail_api') ? use_mail_api() : null,
         'imap_env_set' => (bool) env('IMAP_HOST'),
         'cookie_email' => \Illuminate\Support\Facades\Cookie::get('email'),
         'has_password_cookie' => (bool) \Illuminate\Support\Facades\Cookie::get('mt_pass'),
         'app_url' => config('app.url'),
         'api' => $svc->diagnose(),
-    ]);
+    ];
+
+    // /mailcheck?probe=1 also creates one throw-away mailbox, to prove that
+    // the whole chain works from this deployment.
+    if ($request->query('probe') === '1') {
+        $box = $svc->create();
+        $out['probe'] = $box
+            ? ['address' => $box['address'], 'has_token' => !empty($box['token'])]
+            : 'failed';
+    }
+
+    return response()->json($out);
 });
