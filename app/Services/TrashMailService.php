@@ -618,6 +618,10 @@ class TrashMailService
 
     public function emailCollections($email)
     {
+        // Address history lives in the database. Without one (the API driver
+        // needs no database) this must degrade to an empty list instead of
+        // throwing - a throw here empties the whole inbox response.
+        try {
         $selected = [];
         $collection = [];
 
@@ -695,7 +699,10 @@ class TrashMailService
             $collection[] = $selected;
         }
 
-        return ['histories' => $collection];
+            return ['histories' => $collection];
+        } catch (\Throwable $e) {
+            return ['histories' => []];
+        }
     }
 
     public function createEmail($email = null, $domain = null, $user_id = null)
