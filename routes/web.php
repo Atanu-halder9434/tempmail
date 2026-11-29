@@ -99,6 +99,35 @@ Route::get('/mailcheck', function (\Illuminate\Http\Request $request) {
         'api' => $svc->diagnose(),
     ];
 
+    // Live inbox of the address in this browser's cookie (open this page in
+    // the same browser as the site).
+    $email = \Illuminate\Support\Facades\Cookie::get('email');
+    $pass = \Illuminate\Support\Facades\Cookie::get('mt_pass');
+    if ($email && $pass) {
+        try {
+            $password = \Illuminate\Support\Facades\Crypt::decryptString($pass);
+            $token = $svc->login($email, $password);
+            if ($token) {
+                $messages = $svc->listMessages($token);
+                $out['inbox'] = [
+                    'address' => $email,
+                    'count' => count($messages),
+                    'latest' => array_map(function ($m) {
+                        return [
+                            'subject' => isset($m['subject']) ? $m['subject'] : null,
+                            'from' => isset($m['from']['address']) ? $m['from']['address'] : null,
+                            'at' => isset($m['createdAt']) ? $m['createdAt'] : null,
+                        ];
+                    }, array_slice($messages, 0, 5)),
+                ];
+            } else {
+                $out['inbox'] = ['address' => $email, 'error' => 'login failed'];
+            }
+        } catch (\Throwable $e) {
+            $out['inbox'] = ['address' => $email, 'error' => $e->getMessage()];
+        }
+    }
+
     // /mailcheck?probe=1 also creates one throw-away mailbox, to prove that
     // the whole chain works from this deployment.
     if ($request->query('probe') === '1') {
