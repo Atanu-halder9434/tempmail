@@ -710,6 +710,37 @@ function SubMenus($parent)
 
 
 
+if (!function_exists('use_mail_api')) {
+    /**
+     * Which mail backend to use.
+     *   MAIL_DRIVER=mailtm  -> always the API
+     *   MAIL_DRIVER=imap   -> always IMAP
+     *   unset              -> IMAP when an IMAP server is configured, else the API
+     */
+    function use_mail_api()
+    {
+        $driver = env('MAIL_DRIVER');
+        if ($driver === 'mailtm') {
+            return true;
+        }
+        if ($driver === 'imap') {
+            return false;
+        }
+        if (env('IMAP_HOST')) {
+            return false;
+        }
+        try {
+            if (\App\Models\Imap::query()->exists()) {
+                return false;
+            }
+        } catch (\Throwable $e) {
+            // no database - nothing configured, so the API is the only option
+        }
+
+        return true;
+    }
+}
+
 if (!function_exists('currentMailbox')) {
     function currentMailbox()
     {
@@ -719,7 +750,7 @@ if (!function_exists('currentMailbox')) {
             // With the API driver an address is only usable when the matching
             // mailbox password is in the cookie too. An address left over from
             // IMAP mode must not be reused, or the inbox stays empty forever.
-            if (env('MAIL_DRIVER') === 'mailtm' && !\Illuminate\Support\Facades\Cookie::get('mt_pass')) {
+            if (use_mail_api() && !\Illuminate\Support\Facades\Cookie::get('mt_pass')) {
                 $email = null;
             }
 

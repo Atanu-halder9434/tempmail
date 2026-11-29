@@ -753,7 +753,7 @@ class TrashMailService
 
     protected function apiDriver()
     {
-        return env('MAIL_DRIVER', 'imap') === 'mailtm';
+        return function_exists('use_mail_api') ? use_mail_api() : env('MAIL_DRIVER') === 'mailtm';
     }
 
     protected function api()
