@@ -1378,3 +1378,17 @@ body .nav-menu { display: none !important; }
 /* make sure the theme switch stays reachable in the header */
 body .nav-inner { justify-content: space-between; }
 body .tm-theme-toggle { margin-left: auto; }
+
+/* keep the footer at the bottom of the page even when the inbox is short */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body .header,
+body .section,
+body .tm-inbox-section { flex: 0 0 auto; }
+body .footer {
+  margin-top: auto !important;
+  padding-top: 26px;
+}

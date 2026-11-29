@@ -618,6 +618,10 @@ class TrashMailService
 
     public function emailCollections($email)
     {
+        if ($this->apiDriver()) {
+            return $this->apiHistory($email);
+        }
+
         // Address history lives in the database. Without one (the API driver
         // needs no database) this must degrade to an empty list instead of
         // throwing - a throw here empties the whole inbox response.
@@ -711,6 +715,10 @@ class TrashMailService
             try {
                 $box = $this->api()->create();
                 if ($box) {
+                    $previous = Cookie::get('email');
+                    if ($previous && $previous !== $box['address']) {
+                        $this->apiRemember($previous);
+                    }
                     Cookie::queue(Cookie::make('email', $box['address'], 1440));
                     Cookie::queue(Cookie::make('mt_pass', Crypt::encryptString($box['password']), 1440));
                     return $box['address'];
@@ -779,6 +787,56 @@ class TrashMailService
         } catch (\Throwable $e) {
             return null;
         }
+    }
+
+    protected function apiHistoryList()
+    {
+        $raw = Cookie::get('mt_history');
+        if (!$raw) {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    protected function apiRemember($email)
+    {
+        $list = $this->apiHistoryList();
+        $filtered = [];
+        foreach ($list as $item) {
+            if (isset($item['email']) && $item['email'] !== $email) {
+                $filtered[] = $item;
+            }
+        }
+        array_unshift($filtered, ['email' => $email, 'time' => date('Y-m-d H:i:s')]);
+        $filtered = array_slice($filtered, 0, 8);
+        Cookie::queue(Cookie::make('mt_history', json_encode($filtered), 1440));
+    }
+
+    protected function apiHistory($email)
+    {
+        $histories = [];
+        $seen = [];
+
+        foreach ($this->apiHistoryList() as $item) {
+            $address = isset($item['email']) ? $item['email'] : '';
+            if (!$address || isset($seen[$address])) {
+                continue;
+            }
+            $seen[$address] = true;
+            $histories[] = [
+                'email' => $address,
+                'current' => $address === $email,
+                'time' => isset($item['time']) ? $item['time'] : '',
+            ];
+        }
+
+        if ($email && !isset($seen[$email])) {
+            array_unshift($histories, ['email' => $email, 'current' => true, 'time' => date('Y-m-d H:i:s')]);
+        }
+
+        return ['histories' => $histories];
     }
 
     protected function apiFormat($item, $content = '')
