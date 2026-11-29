@@ -152,8 +152,30 @@ Route::get('/mailcheck', function (\Illuminate\Http\Request $request) {
     if ($request->query('probe') === '1') {
         $box = $svc->create();
         $out['probe'] = $box
-            ? ['address' => $box['address'], 'has_token' => !empty($box['token'])]
+            ? ['address' => $box['address'], 'password' => $box['password'], 'has_token' => !empty($box['token'])]
             : 'failed';
+    }
+
+    // /mailcheck?peek=1&addr=..&pass=.. reads a mailbox straight from the
+    // provider, so the receiving path can be tested without any browser cookie.
+    if ($request->query('peek') === '1' && $request->query('addr') && $request->query('pass')) {
+        try {
+            $peekToken = $svc->login($request->query('addr'), $request->query('pass'));
+            if (!$peekToken) {
+                $out['peek'] = ['error' => 'login failed'];
+            } else {
+                $peekMessages = $svc->listMessages($peekToken);
+                $out['peek'] = [
+                    'address' => $request->query('addr'),
+                    'count' => count($peekMessages),
+                    'subjects' => array_map(function ($m) {
+                        return isset($m['subject']) ? $m['subject'] : null;
+                    }, array_slice($peekMessages, 0, 5)),
+                ];
+            }
+        } catch (\Throwable $e) {
+            $out['peek'] = ['error' => $e->getMessage()];
+        }
     }
 
     return response()->json($out);
