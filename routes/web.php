@@ -128,6 +128,25 @@ Route::get('/mailcheck', function (\Illuminate\Http\Request $request) {
         }
     }
 
+    // What the site's own inbox call would return for this address.
+    if ($email && $pass) {
+        try {
+            $service = app(\App\Services\TrashMailService::class);
+            $result = $service->allMessages($email);
+            $out['all_messages'] = [
+                'status' => isset($result['status']) ? $result['status'] : null,
+                'mailbox' => isset($result['mailbox']) ? $result['mailbox'] : null,
+                'count' => isset($result['messages']) ? count($result['messages']) : null,
+                'first' => isset($result['messages'][0]) ? [
+                    'subject' => $result['messages'][0]['subject'] ?? null,
+                    'from' => $result['messages'][0]['from_email'] ?? null,
+                ] : null,
+            ];
+        } catch (\Throwable $e) {
+            $out['all_messages'] = 'error: ' . $e->getMessage();
+        }
+    }
+
     // /mailcheck?probe=1 also creates one throw-away mailbox, to prove that
     // the whole chain works from this deployment.
     if ($request->query('probe') === '1') {
